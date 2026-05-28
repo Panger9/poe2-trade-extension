@@ -98,17 +98,58 @@
     return statIndexPromise;
   }
 
+  function normalizeUiText(text) {
+    return String(text ?? "").replace(/\s+/g, " ").trim();
+  }
+
   function selectedItemQuery() {
-    const searchSelect = document.querySelector(".search-panel .search-left .search-select");
-    const selectedTexts = [
-      searchSelect?.querySelector(".multiselect__single")?.textContent,
-      ...[...(searchSelect?.querySelectorAll(".multiselect__tag span") ?? [])].map((element) => element.textContent),
-      searchSelect?.querySelector("input")?.value
+    const selectors = [
+      ".search-panel .search-left .search-select .multiselect__single",
+      ".search-panel .search-left .search-select .multiselect__tag span",
+      ".search-panel .search-left .search-select input",
+      ".search-panel .search-left .multiselect__single",
+      ".search-panel .search-left .multiselect__tag span",
+      ".search-bar .search-left .multiselect__single",
+      ".search-bar .search-left .multiselect__tag span"
     ];
 
-    return selectedTexts
-      .map((text) => text?.replace(/\s+/g, " ").trim())
-      .find(Boolean) ?? "";
+    const values = selectors
+      .flatMap((selector) => [...document.querySelectorAll(selector)])
+      .map((element) => normalizeUiText("value" in element ? element.value : element.textContent))
+      .filter(Boolean)
+      .filter((text) => !/^search items/i.test(text));
+
+    return values[0] ?? "";
+  }
+
+  function modifierPageFromContexts(contexts) {
+    if (contexts.includes("crossbow")) return "Crossbows";
+    if (contexts.includes("warstaff")) return "Warstaves";
+    if (contexts.includes("staff")) return "Staves";
+    if (contexts.includes("wand")) return "Wands";
+    if (contexts.includes("sceptre")) return "Sceptres";
+    if (contexts.includes("focus")) return "Foci";
+    if (contexts.includes("quiver")) return "Quivers";
+    if (contexts.includes("bow")) return "Bows";
+    if (contexts.includes("claw")) return "Claws";
+    if (contexts.includes("dagger")) return "Daggers";
+    if (contexts.includes("flail")) return "Flails";
+    if (contexts.includes("mace")) return "Maces";
+    if (contexts.includes("spear")) return "Spears";
+    if (contexts.includes("sword")) return "Swords";
+    if (contexts.includes("axe")) return "Axes";
+    if (contexts.includes("shield")) return "Shields";
+    if (contexts.includes("body_armour") || contexts.includes("armour")) return "Body_Armours";
+    if (contexts.includes("helmet")) return "Helmets";
+    if (contexts.includes("gloves")) return "Gloves";
+    if (contexts.includes("boots")) return "Boots";
+    if (contexts.includes("amulet") || contexts.includes("talisman")) return "Amulets";
+    if (contexts.includes("ring")) return "Rings";
+    if (contexts.includes("belt")) return "Belts";
+    if (contexts.includes("jewel")) return "Jewels";
+    if (contexts.includes("tablet")) return "Tablets";
+    if (contexts.includes("waystone")) return "Waystones";
+    return null;
   }
 
   function preferLowerPriority(index, key, stat) {
@@ -134,10 +175,7 @@
   }
 
   function normalizeStatText(text) {
-    return String(text ?? "")
-      .replace(/\s+/g, " ")
-      .trim()
-      .toLowerCase();
+    return normalizeUiText(text).toLowerCase();
   }
 
   function calculateWeight(maxValue) {
@@ -349,8 +387,13 @@
 
   function openPoe2DbForSelectedItem() {
     const query = selectedItemQuery();
-    const url = globalThis.poe2dbModifierUrlForItem?.(query)
-      ?? (query ? `https://poe2db.tw/us/search?q=${encodeURIComponent(query)}` : "https://poe2db.tw/us/");
+    const contexts = currentItemContexts();
+    const contextPage = modifierPageFromContexts(contexts);
+    const resolvedUrl = query ? globalThis.poe2dbModifierUrlForItem?.(query) : null;
+    const url = resolvedUrl
+      ?? (contextPage
+        ? `https://poe2db.tw/us/${contextPage}#ModifiersCalc`
+        : (query ? `https://poe2db.tw/us/search?q=${encodeURIComponent(query)}` : "https://poe2db.tw/us/"));
     window.open(url, "_blank", "noopener,noreferrer");
   }
 
