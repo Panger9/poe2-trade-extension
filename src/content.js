@@ -110,6 +110,47 @@
     return globalThis.extractPoe2DbLookupTextFromDocument?.(document) ?? selectedItemQuery();
   }
 
+  function labelText(element) {
+    const clone = element?.cloneNode(true);
+    clone?.querySelectorAll(".filter-tip, .mutate-type").forEach((child) => child.remove());
+    return normalizeUiText(clone?.textContent);
+  }
+
+  function findFilterRowByTitle(titleText) {
+    const rows = [...document.querySelectorAll(".search-panel .filter")];
+    return rows.find((row) => {
+      const title = row.querySelector(".filter-title");
+      return labelText(title) === titleText;
+    }) ?? null;
+  }
+
+  function rowHasConfiguredMinMax(row) {
+    if (!row) return false;
+
+    return [...row.querySelectorAll("input.form-control.minmax")].some((input) => {
+      const value = normalizeUiText(input.value);
+      return Boolean(value) || input.classList.contains("modified");
+    });
+  }
+
+  function defenseArchetypeHint() {
+    const parts = [];
+
+    if (rowHasConfiguredMinMax(findFilterRowByTitle("Armour"))) {
+      parts.push("str");
+    }
+    if (rowHasConfiguredMinMax(findFilterRowByTitle("Evasion"))) {
+      parts.push("dex");
+    }
+    if (rowHasConfiguredMinMax(findFilterRowByTitle("Energy Shield"))) {
+      parts.push("int");
+    }
+
+    if (parts.length === 1) return parts[0];
+    if (parts.length === 2) return parts.join("_");
+    return null;
+  }
+
   function modifierPageFromContexts(contexts) {
     if (contexts.includes("crossbow")) return "Crossbows";
     if (contexts.includes("warstaff")) return "Warstaves";
@@ -380,7 +421,9 @@
     const query = poe2DbLookupText();
     const contexts = contextsFromText(query);
     const contextPage = modifierPageFromContexts(contexts);
-    const resolvedUrl = query ? globalThis.poe2dbModifierUrlForItem?.(query) : null;
+    const resolvedUrl = query
+      ? globalThis.poe2dbModifierUrlForItem?.(query, { archetypeHint: defenseArchetypeHint() })
+      : null;
     const url = resolvedUrl
       ?? (contextPage
         ? `https://poe2db.tw/us/${contextPage}#ModifiersCalc`

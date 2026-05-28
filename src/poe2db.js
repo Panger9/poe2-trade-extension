@@ -1,5 +1,37 @@
 (() => {
   const POE2DB_BASE_URL = "https://poe2db.tw/us";
+  const ARCHETYPE_PAGE_RULES = [
+    {
+      pattern: /\bbody armour\b|\bbody armor\b|\barmou?r\b|\bcuirass\b|\bvest\b|\bcoat\b|\bgarb\b|\brobe\b|\bjacket\b/i,
+      page: "Body_Armours",
+      allowed: new Set(["str", "dex", "int", "str_dex", "str_int", "dex_int"]),
+      fallback: "str"
+    },
+    {
+      pattern: /\bhelmets?\b|\bhelms?\b|\bmasks?\b|\bhoods?\b|\bcrowns?\b/i,
+      page: "Helmets",
+      allowed: new Set(["str", "dex", "int", "str_dex", "str_int", "dex_int"]),
+      fallback: "str"
+    },
+    {
+      pattern: /\bgloves?\b|\bgauntlets?\b|\bmitts?\b/i,
+      page: "Gloves",
+      allowed: new Set(["str", "dex", "int", "str_dex", "str_int", "dex_int"]),
+      fallback: "str"
+    },
+    {
+      pattern: /\bboots?\b|\bgreaves?\b|\bshoes?\b|\bslippers?\b/i,
+      page: "Boots",
+      allowed: new Set(["str", "dex", "int", "str_dex", "str_int", "dex_int"]),
+      fallback: "str"
+    },
+    {
+      pattern: /\bshields?\b/i,
+      page: "Shields",
+      allowed: new Set(["str", "str_dex", "str_int"]),
+      fallback: "str"
+    }
+  ];
 
   const MODIFIER_PAGE_RULES = [
     [/crossbows?\b/i, "Crossbows"],
@@ -30,12 +62,31 @@
     [/\bwaystones?\b/i, "Waystones"]
   ];
 
-  function poe2dbModifierUrlForItem(itemText) {
+  function pageUrl(page) {
+    return `${POE2DB_BASE_URL}/${page}#ModifiersCalc`;
+  }
+
+  function archetypePageForItem(normalized, archetypeHint) {
+    if (!normalized) return null;
+
+    for (const rule of ARCHETYPE_PAGE_RULES) {
+      if (!rule.pattern.test(normalized)) continue;
+
+      const suffix = rule.allowed.has(archetypeHint) ? archetypeHint : rule.fallback;
+      return pageUrl(`${rule.page}_${suffix}`);
+    }
+
+    return null;
+  }
+
+  function poe2dbModifierUrlForItem(itemText, options = {}) {
     const normalized = String(itemText ?? "").replace(/\s+/g, " ").trim();
+    const archetypeUrl = archetypePageForItem(normalized, options.archetypeHint ?? null);
+    if (archetypeUrl) return archetypeUrl;
 
     for (const [pattern, page] of MODIFIER_PAGE_RULES) {
       if (pattern.test(normalized)) {
-        return `${POE2DB_BASE_URL}/${page}#ModifiersCalc`;
+        return pageUrl(page);
       }
     }
 

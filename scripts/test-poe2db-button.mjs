@@ -38,6 +38,42 @@ const dom = new JSDOM(
           </div>
         </span>
       </div>
+      <div class="filter filter-property">
+        <span class="filter-body">
+          <div class="filter-title">
+            Armour
+            <div class="filter-tip"><p>Includes base value, local modifiers, and maximum quality</p></div>
+          </div>
+          <span class="sep"></span>
+          <input type="number" placeholder="min" class="form-control minmax" value="" />
+          <span class="sep"></span>
+          <input type="number" placeholder="max" class="form-control minmax" value="" />
+        </span>
+      </div>
+      <div class="filter filter-property spaced">
+        <span class="filter-body">
+          <div class="filter-title">
+            Evasion
+            <div class="filter-tip"><p>Includes base value, local modifiers, and maximum quality</p></div>
+          </div>
+          <span class="sep"></span>
+          <input type="number" placeholder="min" class="form-control minmax" value="" />
+          <span class="sep"></span>
+          <input type="number" placeholder="max" class="form-control minmax" value="" />
+        </span>
+      </div>
+      <div class="filter filter-property">
+        <span class="filter-body">
+          <div class="filter-title">
+            Energy Shield
+            <div class="filter-tip"><p>Includes base value, local modifiers, and maximum quality</p></div>
+          </div>
+          <span class="sep"></span>
+          <input type="number" placeholder="min" class="form-control minmax modified" value="" />
+          <span class="sep"></span>
+          <input type="number" placeholder="max" class="form-control minmax" value="" />
+        </span>
+      </div>
       <div class="controls">
         <div class="controls-right">
           <button class="btn clear-btn" type="button">Clear</button>
@@ -86,10 +122,10 @@ if (!button) {
 
 button.click();
 
-const expected = "https://poe2db.tw/us/Helmets#ModifiersCalc";
+const expected = "https://poe2db.tw/us/Helmets_int#ModifiersCalc";
 const actual = openedUrls[0];
 if (actual !== expected) {
   throw new Error(`PoE2DB button URL: expected ${expected}, got ${actual}`);
 }
 
-console.log("PoE2DB button test passed: Helmet category opens modifier page.");
+console.log("PoE2DB button test passed: Helmet category with Energy Shield opens int modifier page.");
