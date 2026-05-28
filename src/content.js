@@ -103,23 +103,7 @@
   }
 
   function selectedItemQuery() {
-    const selectors = [
-      ".search-panel .search-left .search-select .multiselect__single",
-      ".search-panel .search-left .search-select .multiselect__tag span",
-      ".search-panel .search-left .search-select input",
-      ".search-panel .search-left .multiselect__single",
-      ".search-panel .search-left .multiselect__tag span",
-      ".search-bar .search-left .multiselect__single",
-      ".search-bar .search-left .multiselect__tag span"
-    ];
-
-    const values = selectors
-      .flatMap((selector) => [...document.querySelectorAll(selector)])
-      .map((element) => normalizeUiText("value" in element ? element.value : element.textContent))
-      .filter(Boolean)
-      .filter((text) => !/^search items/i.test(text));
-
-    return values[0] ?? "";
+    return globalThis.extractSelectedItemQueryFromDocument?.(document) ?? "";
   }
 
   function modifierPageFromContexts(contexts) {
