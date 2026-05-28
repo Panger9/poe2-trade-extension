@@ -225,7 +225,7 @@
   }
 
   function currentItemContexts() {
-    return contextsFromText(selectedItemQuery());
+    return contextsFromText(poe2DbLookupText());
   }
 
   function directText(element) {

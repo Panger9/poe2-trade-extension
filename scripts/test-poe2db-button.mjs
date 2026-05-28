@@ -1,0 +1,89 @@
+import { readFile } from "node:fs/promises";
+import vm from "node:vm";
+import { JSDOM } from "jsdom";
+
+const dom = new JSDOM(
+  `
+    <div class="search-panel">
+      <div class="search-left">
+        <div class="multiselect">
+          <input class="multiselect__input" placeholder="Search Items..." value="" />
+          <div class="multiselect__content-wrapper">
+            <span class="multiselect__option">Foci</span>
+            <span class="multiselect__option">Helmet</span>
+          </div>
+        </div>
+      </div>
+      <div class="filter filter-property full-span">
+        <span class="filter-body">
+          <span class="filter-title filter-title-clickable">
+            <span>Item Category</span>
+          </span>
+          <span class="sep"></span>
+          <div tabindex="0" class="multiselect filter-select modified">
+            <div class="multiselect__tags">
+              <span class="multiselect__single">Helmet</span>
+              <input class="multiselect__input" value="" />
+            </div>
+            <div class="multiselect__content-wrapper">
+              <span class="multiselect__option">Foci</span>
+              <span class="multiselect__option">Helmet</span>
+            </div>
+          </div>
+        </span>
+      </div>
+      <div class="controls">
+        <div class="controls-right">
+          <button class="btn clear-btn" type="button">Clear</button>
+        </div>
+      </div>
+    </div>
+  `,
+  { url: "https://www.pathofexile.com/trade2/search/Standard" }
+);
+
+const openedUrls = [];
+const context = {
+  console,
+  document: dom.window.document,
+  Event: dom.window.Event,
+  MutationObserver: dom.window.MutationObserver,
+  Node: dom.window.Node,
+  setTimeout: dom.window.setTimeout.bind(dom.window),
+  window: {
+    setTimeout: dom.window.setTimeout.bind(dom.window),
+    open(url) {
+      openedUrls.push(url);
+    }
+  },
+  chrome: {
+    runtime: {
+      getURL(path) {
+        return `chrome-extension://test/${path}`;
+      }
+    }
+  },
+  globalThis: null
+};
+context.globalThis = context;
+
+vm.createContext(context);
+
+for (const file of ["src/item-query.js", "src/poe2db.js", "src/content.js"]) {
+  vm.runInContext(await readFile(file, "utf8"), context, { filename: file });
+}
+
+const button = dom.window.document.querySelector(".poe2db-item-link-button");
+if (!button) {
+  throw new Error("PoE2DB button was not attached");
+}
+
+button.click();
+
+const expected = "https://poe2db.tw/us/Helmets#ModifiersCalc";
+const actual = openedUrls[0];
+if (actual !== expected) {
+  throw new Error(`PoE2DB button URL: expected ${expected}, got ${actual}`);
+}
+
+console.log("PoE2DB button test passed: Helmet category opens modifier page.");

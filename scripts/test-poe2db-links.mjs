@@ -27,6 +27,7 @@ const cases = [
   ["Stellar Amulet", "https://poe2db.tw/us/Amulets#ModifiersCalc"],
   ["Gold Ring", "https://poe2db.tw/us/Rings#ModifiersCalc"],
   ["Heavy Belt", "https://poe2db.tw/us/Belts#ModifiersCalc"],
+  ["Helmet", "https://poe2db.tw/us/Helmets#ModifiersCalc"],
   ["Sacrificial Robe", "https://poe2db.tw/us/Body_Armours#ModifiersCalc"],
   ["Waystone", "https://poe2db.tw/us/Waystones#ModifiersCalc"],
   ["Precursor Tablet", "https://poe2db.tw/us/Tablets#ModifiersCalc"],

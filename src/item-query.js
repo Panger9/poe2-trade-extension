@@ -56,13 +56,10 @@
     return bestCandidate(collectCandidateValues(doc, selectors));
   }
 
-  function directText(element) {
-    return [...(element?.childNodes ?? [])]
-      .filter((node) => node.nodeType === 3)
-      .map((node) => node.textContent)
-      .join(" ")
-      .replace(/\s+/g, " ")
-      .trim();
+  function labelText(element) {
+    const clone = element?.cloneNode(true);
+    clone?.querySelectorAll(".filter-tip").forEach((child) => child.remove());
+    return normalizeUiText(clone?.textContent);
   }
 
   function extractItemCategoryFromDocument(doc) {
@@ -70,7 +67,7 @@
 
     for (const filter of filters) {
       const title = filter.querySelector(".filter-title");
-      if (!/^Item Category$/i.test(directText(title))) continue;
+      if (!/^Item Category$/i.test(labelText(title))) continue;
 
       const values = collectCandidateValues(filter, [
         ".multiselect__single",

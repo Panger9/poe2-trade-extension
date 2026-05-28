@@ -115,4 +115,37 @@ assertEqual(
   assertEqual(extractPoe2DbLookupTextFromDocument(dom.window.document), "Wands", "lookup falls back to category");
 }
 
-console.log("Item query test passed: 5 cases.");
+{
+  const dom = new JSDOM(`
+    <div class="search-panel">
+      <div class="search-left">
+        <div class="multiselect">
+          <input class="multiselect__input" placeholder="Search Items..." value="" />
+        </div>
+      </div>
+      <div class="filter filter-property full-span">
+        <span class="filter-body">
+          <span class="filter-title filter-title-clickable">
+            <span>Item Category</span>
+          </span>
+          <span class="sep"></span>
+          <div tabindex="0" class="multiselect filter-select modified">
+            <div class="multiselect__tags">
+              <span class="multiselect__single">Helmet</span>
+              <input class="multiselect__input" value="" />
+            </div>
+            <div class="multiselect__content-wrapper">
+              <span class="multiselect__option">Foci</span>
+              <span class="multiselect__option">Helmet</span>
+            </div>
+          </div>
+        </span>
+      </div>
+    </div>
+  `);
+
+  assertEqual(extractItemCategoryFromDocument(dom.window.document), "Helmet", "nested category title");
+  assertEqual(extractPoe2DbLookupTextFromDocument(dom.window.document), "Helmet", "lookup uses nested category title");
+}
+
+console.log("Item query test passed: 6 cases.");
