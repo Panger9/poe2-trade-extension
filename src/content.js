@@ -349,9 +349,8 @@
 
   function openPoe2DbForSelectedItem() {
     const query = selectedItemQuery();
-    const url = query
-      ? `https://poe2db.tw/us/search?q=${encodeURIComponent(query)}`
-      : "https://poe2db.tw/us/";
+    const url = globalThis.poe2dbModifierUrlForItem?.(query)
+      ?? (query ? `https://poe2db.tw/us/search?q=${encodeURIComponent(query)}` : "https://poe2db.tw/us/");
     window.open(url, "_blank", "noopener,noreferrer");
   }
 

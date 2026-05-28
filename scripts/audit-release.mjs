@@ -5,6 +5,7 @@ import { resolve } from "node:path";
 const requiredPackageFiles = [
   "manifest.json",
   "src/content.js",
+  "src/poe2db.js",
   "src/weights.js",
   "src/data/stat-maxes.json",
   "src/icons/icon-16.png",

@@ -27,7 +27,7 @@ Core features:
 - Fill weighted-sum stat weights with normalized defaults
 - Prefer item-specific maxima where the selected item context is known
 - Show compact detail feedback for context-specific, global, and skipped stats
-- Open the selected item in PoE2DB with one click
+- Open the selected item's PoE2DB modifier page with one click
 - Runs locally on the trade page with no backend service
 
 The default formula is intentionally transparent:
@@ -44,7 +44,7 @@ The extension does not modify trade results, contact sellers, read account data,
 
 This extension does not collect, sell, transmit, or store personal data.
 
-It runs only on Path of Exile trade pages matched by the manifest and uses local JSON data bundled with the extension. The PoE2DB button opens a normal browser tab to PoE2DB using the currently selected item text as a search query.
+It runs only on Path of Exile trade pages matched by the manifest and uses local JSON data bundled with the extension. The PoE2DB button opens a normal browser tab to the matching PoE2DB modifier page, for example `Wands#ModifiersCalc` for wand searches.
 
 ## Required Graphic Assets
 

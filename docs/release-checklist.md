@@ -34,7 +34,7 @@ store_ressource/
    - `# to Spirit`
 5. Click `Fill in weights`.
 6. Confirm weights are filled and feedback mentions context/global/skipped counts.
-7. Click `PoE2DB` and confirm a new PoE2DB search tab opens.
+7. Click `PoE2DB` and confirm a new PoE2DB modifier tab opens, for example `Wands#ModifiersCalc` for wand searches.
 
 ## Known Manual Store Fields
 

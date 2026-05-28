@@ -19,6 +19,7 @@
         "https://*.pathofexile.com/trade2/search/*"
       ],
       "js": [
+        "src/poe2db.js",
         "src/content.js"
       ],
       "run_at": "document_idle"
