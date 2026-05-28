@@ -148,4 +148,48 @@ assertEqual(
   assertEqual(extractPoe2DbLookupTextFromDocument(dom.window.document), "Helmet", "lookup uses nested category title");
 }
 
-console.log("Item query test passed: 6 cases.");
+{
+  const dom = new JSDOM(`
+    <div class="search-advanced-pane blue">
+      <div class="filter-group expanded">
+        <div class="filter-group-body">
+          <div class="filter filter-property full-span">
+            <span class="filter-body">
+              <div class="filter-title">
+                Item Category
+              </div>
+              <span class="sep"></span>
+              <div tabindex="-1" class="multiselect filter-select modified" style="width: 271px;">
+                <div class="multiselect__tags">
+                  <input
+                    name=""
+                    type="text"
+                    autocomplete="off"
+                    placeholder="Helmet"
+                    class="multiselect__input"
+                    value=""
+                  />
+                </div>
+                <div class="multiselect__content-wrapper" style="display: none;">
+                  <ul class="multiselect__content">
+                    <li class="multiselect__element">
+                      <span class="multiselect__option multiselect__option--selected"><span>Helmet</span><br></span>
+                    </li>
+                    <li class="multiselect__element">
+                      <span class="multiselect__option"><span>Focus</span><br></span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `);
+
+  assertEqual(extractItemCategoryFromDocument(dom.window.document), "Helmet", "placeholder-backed category");
+  assertEqual(extractPoe2DbLookupTextFromDocument(dom.window.document), "Helmet", "lookup uses placeholder-backed category");
+}
+
+console.log("Item query test passed: 7 cases.");

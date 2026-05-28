@@ -16,14 +16,20 @@ const dom = new JSDOM(
       </div>
       <div class="filter filter-property full-span">
         <span class="filter-body">
-          <span class="filter-title filter-title-clickable">
-            <span>Item Category</span>
-          </span>
+          <div class="filter-title">
+            Item Category
+          </div>
           <span class="sep"></span>
-          <div tabindex="0" class="multiselect filter-select modified">
+          <div tabindex="-1" class="multiselect filter-select modified" style="width: 271px;">
             <div class="multiselect__tags">
-              <span class="multiselect__single">Helmet</span>
-              <input class="multiselect__input" value="" />
+              <input
+                name=""
+                type="text"
+                autocomplete="off"
+                placeholder="Helmet"
+                class="multiselect__input"
+                value=""
+              />
             </div>
             <div class="multiselect__content-wrapper">
               <span class="multiselect__option">Foci</span>

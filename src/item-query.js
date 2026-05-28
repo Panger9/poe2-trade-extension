@@ -16,7 +16,9 @@
   }
 
   function visibleCandidateText(element) {
-    if ("value" in element) return normalizeUiText(element.value);
+    if ("value" in element) {
+      return normalizeUiText(element.value || element.getAttribute("placeholder") || "");
+    }
     return textWithoutDropdownOptions(element);
   }
 
@@ -72,6 +74,7 @@
       const values = collectCandidateValues(filter, [
         ".multiselect__single",
         ".multiselect__tag span",
+        ".multiselect__input",
         ".filter-select",
         ".multiselect"
       ]);
