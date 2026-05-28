@@ -17,6 +17,8 @@ function assertEqual(actual, expected, message) {
 
 const cases = [
   ["Wand", "https://poe2db.tw/us/Wands#ModifiersCalc"],
+  ["Wands", "https://poe2db.tw/us/Wands#ModifiersCalc"],
+  ["Foci", "https://poe2db.tw/us/Foci#ModifiersCalc"],
   ["Omen Wand", "https://poe2db.tw/us/Wands#ModifiersCalc"],
   ["Gelid Staff", "https://poe2db.tw/us/Staves#ModifiersCalc"],
   ["Quarterstaff", "https://poe2db.tw/us/Staves#ModifiersCalc"],

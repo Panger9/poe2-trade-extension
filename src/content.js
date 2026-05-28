@@ -106,6 +106,10 @@
     return globalThis.extractSelectedItemQueryFromDocument?.(document) ?? "";
   }
 
+  function poe2DbLookupText() {
+    return globalThis.extractPoe2DbLookupTextFromDocument?.(document) ?? selectedItemQuery();
+  }
+
   function modifierPageFromContexts(contexts) {
     if (contexts.includes("crossbow")) return "Crossbows";
     if (contexts.includes("warstaff")) return "Warstaves";
@@ -184,8 +188,7 @@
     return null;
   }
 
-  function currentItemContexts() {
-    const text = selectedItemQuery();
+  function contextsFromText(text) {
     const contexts = [];
 
     if (/\barmou?r\b/i.test(text)) contexts.push("armour");
@@ -219,6 +222,10 @@
     if (/\bwaystone\b/i.test(text)) contexts.push("waystone");
 
     return [...new Set(contexts)];
+  }
+
+  function currentItemContexts() {
+    return contextsFromText(selectedItemQuery());
   }
 
   function directText(element) {
@@ -370,8 +377,8 @@
   }
 
   function openPoe2DbForSelectedItem() {
-    const query = selectedItemQuery();
-    const contexts = currentItemContexts();
+    const query = poe2DbLookupText();
+    const contexts = contextsFromText(query);
     const contextPage = modifierPageFromContexts(contexts);
     const resolvedUrl = query ? globalThis.poe2dbModifierUrlForItem?.(query) : null;
     const url = resolvedUrl

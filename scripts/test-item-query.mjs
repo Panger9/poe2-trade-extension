@@ -8,7 +8,11 @@ context.globalThis = context;
 vm.createContext(context);
 vm.runInContext(source, context, { filename: "src/item-query.js" });
 
-const { extractSelectedItemQueryFromDocument } = context;
+const {
+  extractItemCategoryFromDocument,
+  extractPoe2DbLookupTextFromDocument,
+  extractSelectedItemQueryFromDocument
+} = context;
 
 function assertEqual(actual, expected, message) {
   if (actual !== expected) {
@@ -69,12 +73,46 @@ assertEqual(
   detect(`
     <div class="search-panel">
       <div class="search-left">
-        <div class="multiselect">Search Items... Wand</div>
+        <div class="multiselect">
+          <input class="multiselect__input" placeholder="Search Items..." value="" />
+          <div class="multiselect__content-wrapper">
+            <span class="multiselect__option">Foci</span>
+            <span class="multiselect__option">Wands</span>
+          </div>
+        </div>
       </div>
     </div>
   `),
-  "Wand",
-  "container text fallback"
+  "",
+  "hidden option list must not become selected item"
 );
 
-console.log("Item query test passed: 4 cases.");
+{
+  const dom = new JSDOM(`
+    <div class="search-panel">
+      <div class="search-left">
+        <div class="multiselect">
+          <input class="multiselect__input" placeholder="Search Items..." value="" />
+          <div class="multiselect__content-wrapper">
+            <span class="multiselect__option">Foci</span>
+            <span class="multiselect__option">Wands</span>
+          </div>
+        </div>
+      </div>
+      <div class="filter">
+        <div class="filter-title">Item Category</div>
+        <div class="multiselect filter-select">
+          <span class="multiselect__single">Wands</span>
+          <div class="multiselect__content-wrapper">
+            <span class="multiselect__option">Foci</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `);
+
+  assertEqual(extractItemCategoryFromDocument(dom.window.document), "Wands", "category selection");
+  assertEqual(extractPoe2DbLookupTextFromDocument(dom.window.document), "Wands", "lookup falls back to category");
+}
+
+console.log("Item query test passed: 5 cases.");

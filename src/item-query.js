@@ -7,6 +7,39 @@
     return normalizeUiText(text).replace(/^Search Items\.\.\.\s*/i, "").trim();
   }
 
+  function textWithoutDropdownOptions(element) {
+    const clone = element.cloneNode(true);
+    clone
+      .querySelectorAll(".multiselect__content-wrapper, .multiselect__content, .multiselect__element, .multiselect__option")
+      .forEach((child) => child.remove());
+    return normalizeUiText(clone.textContent);
+  }
+
+  function visibleCandidateText(element) {
+    if ("value" in element) return normalizeUiText(element.value);
+    return textWithoutDropdownOptions(element);
+  }
+
+  function collectCandidateValues(doc, selectors) {
+    return selectors
+      .flatMap((selector) => [...doc.querySelectorAll(selector)])
+      .flatMap((element) => {
+        const raw = visibleCandidateText(element);
+        return raw.split(/\n+/).map((part) => cleanCandidateText(part));
+      })
+      .filter(Boolean)
+      .filter((text) => !/^search items/i.test(text))
+      .filter((text) => !/^any$/i.test(text));
+  }
+
+  function bestCandidate(values) {
+    const ranked = values
+      .filter((text) => text.length <= 80)
+      .sort((left, right) => left.length - right.length);
+
+    return ranked[0] ?? values[0] ?? "";
+  }
+
   function extractSelectedItemQueryFromDocument(doc) {
     const selectors = [
       ".search-panel .search-left .search-select .multiselect__single",
@@ -17,26 +50,46 @@
       ".search-panel .search-left .multiselect__tag span",
       ".search-bar .search-left .multiselect__single",
       ".search-bar .search-left .multiselect__tag span",
-      ".search-bar .search-left .multiselect input",
-      ".search-panel .search-left .multiselect",
-      ".search-bar .search-left .multiselect"
+      ".search-bar .search-left .multiselect input"
     ];
 
-    const values = selectors
-      .flatMap((selector) => [...doc.querySelectorAll(selector)])
-      .flatMap((element) => {
-        const raw = normalizeUiText("value" in element ? element.value : element.textContent);
-        return raw.split(/\n+/).map((part) => cleanCandidateText(part));
-      })
-      .filter(Boolean)
-      .filter((text) => !/^search items/i.test(text));
+    return bestCandidate(collectCandidateValues(doc, selectors));
+  }
 
-    const ranked = values
-      .filter((text) => text.length <= 80)
-      .sort((left, right) => left.length - right.length);
+  function directText(element) {
+    return [...(element?.childNodes ?? [])]
+      .filter((node) => node.nodeType === 3)
+      .map((node) => node.textContent)
+      .join(" ")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
 
-    return ranked[0] ?? values[0] ?? "";
+  function extractItemCategoryFromDocument(doc) {
+    const filters = [...doc.querySelectorAll(".filter")];
+
+    for (const filter of filters) {
+      const title = filter.querySelector(".filter-title");
+      if (!/^Item Category$/i.test(directText(title))) continue;
+
+      const values = collectCandidateValues(filter, [
+        ".multiselect__single",
+        ".multiselect__tag span",
+        ".filter-select",
+        ".multiselect"
+      ]);
+
+      return bestCandidate(values);
+    }
+
+    return "";
+  }
+
+  function extractPoe2DbLookupTextFromDocument(doc) {
+    return extractSelectedItemQueryFromDocument(doc) || extractItemCategoryFromDocument(doc);
   }
 
   globalThis.extractSelectedItemQueryFromDocument = extractSelectedItemQueryFromDocument;
+  globalThis.extractItemCategoryFromDocument = extractItemCategoryFromDocument;
+  globalThis.extractPoe2DbLookupTextFromDocument = extractPoe2DbLookupTextFromDocument;
 })();
