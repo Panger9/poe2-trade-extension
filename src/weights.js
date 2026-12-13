@@ -103,7 +103,9 @@
       const variant = variantForBase(context.base);
       if (variant) {
         const archKey = variant.archetype ? `${variant.index}|${variant.archetype}` : null;
-        const value = (archKey ? stat.a?.[archKey] : null) ?? stat.c?.[variant.index] ?? null;
+        const archValue = archKey ? stat.a?.[archKey] : undefined;
+        // 0 marks an archetype that cannot roll the stat although its category can.
+        const value = archValue === 0 ? null : archValue ?? stat.c?.[variant.index] ?? null;
         const label = contextLabel(context);
         if (value != null) return result(value, "item", label, true);
         return result(stat.g, "global", label, false);

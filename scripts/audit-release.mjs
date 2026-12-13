@@ -64,6 +64,12 @@ assert(data.version === 2, "Expected stat data version 2");
 assert(Object.keys(data.pools?.explicit ?? {}).length >= 500, "Expected at least 500 explicit stats with maxima");
 assert(Object.keys(data.bases ?? {}).length >= 1000, "Expected base type map");
 
-assert(existsSync(resolve("release/poe2-trade-weight-autofill.zip")), "Release zip missing");
+const zipPath = resolve("release/poe2-trade-weight-autofill.zip");
+assert(existsSync(zipPath), "Release zip missing");
+const zipText = (await readFile(zipPath)).toString("latin1");
+assert(!zipText.includes("src\\"), "Release zip must use forward-slash paths");
+for (const file of [...requiredPackageFiles, ...manifest.content_scripts.flatMap((entry) => entry.js)]) {
+  assert(zipText.includes(file), `Release zip is missing ${file}`);
+}
 
 console.log("Release audit passed: manifest, package files, data, and store assets are present.");

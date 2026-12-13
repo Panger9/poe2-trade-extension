@@ -230,6 +230,12 @@ function finalize(acc, variants, categoryIndex) {
         if (round(value) === c[categoryIndex.get(category)]) continue;
         a[`${categoryIndex.get(category)}|${archetype}`] = round(value);
       }
+      // Archetypes of a rollable category that cannot roll the stat are marked with 0.
+      for (const category of categoryValues.keys()) {
+        for (const variant of variantsByCategory.get(category) ?? []) {
+          if (variant.archetype && !variantValues.has(variant.key)) a[`${categoryIndex.get(category)}|${variant.archetype}`] = 0;
+        }
+      }
 
       out[tail] = Object.keys(a).length ? { g: round(global), c, a } : { g: round(global), c };
     }
@@ -299,7 +305,7 @@ async function main() {
       }
       if (parsed.loose) report.looseParses += 1;
       else report.exactParses += 1;
-      best = best == null ? parsed.value : Math.max(best, parsed.value);
+      best = better(best, parsed.value);
     }
     return best;
   }
@@ -453,7 +459,7 @@ async function main() {
         const value = stat.a?.[key] ?? stat.c[cat];
         if (value != null) best = Math.max(best, value * multiplier);
       }
-      if (best && round(best) !== round(pseudo.c[cat] ?? 0)) pseudo.a[key] = round(best);
+      if (pseudo.c[cat] != null && round(best) !== round(pseudo.c[cat])) pseudo.a[key] = round(best);
     }
     for (const cat of Object.keys(pseudo.c)) pseudo.c[cat] = round(pseudo.c[cat]);
     pseudoPool[pseudoId.slice("pseudo.".length)] = Object.keys(pseudo.a).length

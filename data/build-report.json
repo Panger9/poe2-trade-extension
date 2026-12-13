@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-13T20:18:01.531Z",
-  "outputBytes": 176395,
+  "generatedAt": "2026-12-13T20:31:00.732Z",
+  "outputBytes": 190048,
   "coverage": {
     "explicit": {
       "tradeStats": 3668,
@@ -28,7 +28,7 @@
     },
     "rune": {
       "tradeStats": 602,
-      "withMax": 555
+      "withMax": 556
     },
     "pseudo": {
       "tradeStats": 36,
@@ -100,7 +100,7 @@
     "weapon.wand",
     "weapon.warstaff"
   ],
-  "exactParses": 3366,
+  "exactParses": 3374,
   "looseParses": 404,
   "modsWithoutSpawn": 1259,
   "unmatchedModHashes": 17,
@@ -1027,16 +1027,6 @@
       "template": "Gain Maximum Energy Shield equal to #% of total\nStrength Requirements of Equipped Armour Items"
     },
     {
-      "hash": "2901986750",
-      "line": "-20% to all Elemental Resistances",
-      "template": "#% to all Elemental Resistances"
-    },
-    {
-      "hash": "1539508682",
-      "line": "Companions in your Presence have -20% to all Elemental Resistances",
-      "template": "Companions in your Presence have #% to all Elemental Resistances"
-    },
-    {
       "hash": "4282982513",
       "line": "Increases and Reductions to Movement Speed also",
       "template": "Increases and Reductions to Movement Speed also\n apply to Energy Shield Recharge Rate"
@@ -1055,11 +1045,6 @@
       "hash": "2241849004",
       "line": " 2000 Mana, no more than once every 2 seconds",
       "template": "Energy Shield Recharge starts after spending a total of\n 2000 Mana, no more than once every 2 seconds"
-    },
-    {
-      "hash": "3441651621",
-      "line": "-10 Physical Damage taken from Attack Hits",
-      "template": "# Physical Damage taken from Attack Hits"
     },
     {
       "hash": "3686997387",
@@ -1100,31 +1085,6 @@
       "hash": "1919509054",
       "line": "Your Energy Shield Recharge starts when your Minions are Reformed",
       "template": "Your Energy Shield Recharge starts when your Minions are Revived by the timer"
-    },
-    {
-      "hash": "1181501418",
-      "line": "-10 to Maximum Rage",
-      "template": "# to Maximum Rage"
-    },
-    {
-      "hash": "1181501418",
-      "line": "-10 to Maximum Rage",
-      "template": "# to Maximum Rage"
-    },
-    {
-      "hash": "610569665",
-      "line": "-1 to Spirit per 2 Levels",
-      "template": "# to Spirit per 2 Levels"
-    },
-    {
-      "hash": "1978899297",
-      "line": "-10% to all Maximum Elemental Resistances",
-      "template": "#% to all Maximum Elemental Resistances"
-    },
-    {
-      "hash": "1772929282",
-      "line": "Enemies you Curse have -5% to Chaos Resistance",
-      "template": "Enemies you Curse have #% to Chaos Resistance"
     }
   ]
 }

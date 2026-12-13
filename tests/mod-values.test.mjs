@@ -13,7 +13,10 @@ const cases = [
   ["(10-20)% chance to Daze on Hit", "Dazes on Hit", 20],
   ["Gain (5-7) Mana per enemy killed", "Gain # Mana per enemy killed", 7],
   ["+(1-2) to Level of all Lightning Spell Skills", "# to Level of all Lightning Spell Skills", 2],
-  ["-20% to all Elemental Resistances", "+#% to all Elemental Resistances", null],
+  ["-20% to all Elemental Resistances", "+#% to all Elemental Resistances", -20],
+  ["-(20-10)% to Fire Resistance", "+#% to Fire Resistance", -20],
+  ["(-30--20)% to Chaos Resistance", "+#% to Chaos Resistance", -30],
+  ["+(-5-10)% to Cold Resistance", "+#% to Cold Resistance", 10],
   ["Loads 2 additional bolts", "Loads an additional bolt", 2],
   ["", "# to maximum Life", null]
 ];

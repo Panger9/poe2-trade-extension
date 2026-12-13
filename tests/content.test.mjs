@@ -157,6 +157,16 @@ await sleep(700);
 assertEqual(weights(0)[4].value, "1.64", "new spirit row filled with global max (cannot roll on belts)");
 checks += 2;
 
+// The user switches a row to another stat in place: our weight follows the new stat.
+const spiritRow = weights(0)[4].closest(".filter");
+spiritRow.querySelector(".filter-title > span").textContent = "# to maximum Mana";
+dom.reconfigure({ url: stateUrl(state("accessory.belt", [{ id: "explicit.stat_1050105434" }])) });
+await sleep(700);
+const manaOnBelt = String(Number((100 / data.pools.explicit.stat_1050105434.c[String(data.categories.indexOf("accessory.belt"))]).toPrecision(3)));
+assertEqual(weights(0)[4].value, manaOnBelt, "auto weight follows an in-place stat switch");
+assertEqual(rowState(0, 4), "item", "switched row is not locked as manual");
+checks += 2;
+
 // PoE2DB opens the modifier page of the selected category.
 doc.querySelector(".poe2w-db").click();
 await sleep(100);

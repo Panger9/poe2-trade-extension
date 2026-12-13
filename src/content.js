@@ -30,6 +30,10 @@
   let scanQueued = false;
   let staleRetries = 0;
   let lastHref = location.href;
+  /** Weighted group whose ⚖ button was clicked; refilled (forced) on the next successful scan. */
+  let pendingForce = null;
+  /** The filter panel; mutations outside of it are ignored. */
+  let panelElement = null;
 
   // ---------------------------------------------------------------------------
   // Data
@@ -159,6 +163,19 @@
   // ---------------------------------------------------------------------------
   // Mapping DOM rows to stat ids
 
+  const ROW_TYPE_GROUPS = {
+    explicit: "explicit", implicit: "implicit", fractured: "fractured", crafted: "crafted", enchant: "enchant",
+    augment: "rune", rune: "rune", desecrated: "desecrated", pseudo: "pseudo", sanctum: "sanctum", skill: "skill"
+  };
+
+  // Cheap sanity check against a stale URL: the row's stat type badge must match the id's group.
+  // Unknown (e.g. translated) badges are not checked.
+  function rowMatchesStatGroup(row, statId) {
+    const badge = normalize(row.querySelector(".filter-title > .mutate-type")?.textContent).toLowerCase();
+    const expected = ROW_TYPE_GROUPS[badge];
+    return !expected || String(statId).startsWith(`${expected}.`);
+  }
+
   /**
    * Returns [{ group, type, rows: [{ row, statId }] }] for weighted groups, or null when the
    * URL state is not in sync with the DOM yet.
@@ -177,6 +194,7 @@
 
       const rows = statRows(group);
       if (rows.length !== stateGroup.filters.length) return null;
+      if (rows.some((row, rowIndex) => !rowMatchesStatGroup(row, stateGroup.filters[rowIndex].id))) return null;
       mapped.push({
         group,
         type: stateGroup.type,
@@ -194,9 +212,7 @@
       console.warn(LOG_PREFIX, "stat text index unavailable", error);
     }
 
-    return groups
-      .filter((group) => TradeState.isWeightGroupType(groupType(group)))
-      .map((group) => ({
+    return groups.map((group) => ({
         group,
         type: groupType(group),
         rows: statRows(group).map((row) => {
@@ -233,7 +249,10 @@
     let info = inputInfo.get(input);
     if (info && info.statId == null) info.statId = statId;
     if (!info || info.statId !== statId) {
-      const ours = current !== "" && writtenValues.get(statId)?.has(current);
+      // Same input, other stat (row switched to another stat, or rows shifted): our previous
+      // value is still ours, so it follows the new stat.
+      const carried = Boolean(info && !info.user && current !== "" && current === info.auto);
+      const ours = carried || (current !== "" && writtenValues.get(statId)?.has(current));
       // A value we did not write (typed, or loaded with a saved search) belongs to the user.
       info = { statId, auto: ours ? current : null, user: current !== "" && !ours };
       inputInfo.set(input, info);
@@ -297,19 +316,30 @@
     return parts.join(" · ");
   }
 
-  async function processGroups({ forceGroup = null } = {}) {
-    const groups = domStatGroups();
-    const hasWeightGroups = groups.some((group) => TradeState.isWeightGroupType(groupType(group)));
+  async function processGroups() {
+    panelElement = document.querySelector(".search-advanced-items");
     ensureDbButton();
-    if (!hasWeightGroups) return;
+    const groups = domStatGroups();
+    if (!groups.length) {
+      pendingForce = null;
+      return;
+    }
 
-    groups.forEach(ensureFillButton);
+    const state = await TradeState.readState(location.href);
+    const stateGroups = state ? TradeState.statGroupsFromState(state) : null;
+    // Group types come from the URL state when possible: titles are translated on localized sites.
+    const isWeighted = (group, index) =>
+      TradeState.isWeightGroupType(stateGroups?.length === groups.length ? stateGroups[index].type : groupType(group));
+    const weightGroups = groups.filter(isWeighted);
+    weightGroups.forEach(ensureFillButton);
+    if (!weightGroups.length) {
+      pendingForce = null;
+      return;
+    }
 
     const resolver = await loadResolver();
-    const state = await TradeState.readState(location.href);
-
     let mapped = null;
-    let context = { category: null, base: null };
+    let context;
     if (state) {
       context = contextFromState(state, resolver);
       mapped = mapFromState(state, groups);
@@ -323,8 +353,10 @@
       context = domItemContext(resolver);
     }
     staleRetries = 0;
-    mapped ??= await mapFromText(groups);
+    mapped ??= await mapFromText(weightGroups);
 
+    const forceGroup = pendingForce;
+    pendingForce = null;
     const contextLabel = resolver.contextLabel(context);
 
     for (const entry of mapped) {
@@ -333,9 +365,12 @@
       for (const row of entry.rows) counts[fillRow(row, context, resolver, force)] += 1;
 
       const button = entry.group.querySelector(`.${FILL_BUTTON_CLASS}`);
-      if (button) {
-        const summary = summarize(counts, contextLabel);
-        button.title = `Fill weights (100 / max roll${contextLabel ? ` on ${contextLabel}` : ""})${summary ? `\n${summary}` : ""}`;
+      if (!button) continue;
+      const summary = summarize(counts, contextLabel);
+      button.title = `Fill weights (100 / max roll${contextLabel ? ` on ${contextLabel}` : ""})${summary ? `\n${summary}` : ""}`;
+      if (force) {
+        button.classList.add("poe2w-flash");
+        window.setTimeout(() => button.classList.remove("poe2w-flash"), 700);
       }
     }
   }
@@ -389,7 +424,6 @@
   const SCALE_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v18M7 21h10M4 7h16M6 7l-3 7a3 3 0 0 0 6 0L6 7zM18 7l-3 7a3 3 0 0 0 6 0l-3-7z"/></svg>`;
 
   function ensureFillButton(group) {
-    if (!TradeState.isWeightGroupType(groupType(group))) return;
     const body = group.querySelector(":scope > .filter-group-header .filter-body");
     if (!body || body.querySelector(`.${FILL_BUTTON_CLASS}`)) return;
 
@@ -404,12 +438,8 @@
     button.addEventListener("click", (event) => {
       event.preventDefault();
       event.stopPropagation();
-      processGroups({ forceGroup: group })
-        .then(() => {
-          button.classList.add("poe2w-flash");
-          window.setTimeout(() => button.classList.remove("poe2w-flash"), 700);
-        })
-        .catch((error) => console.error(LOG_PREFIX, error));
+      pendingForce = group;
+      schedule(0);
     });
     wrap.append(button);
 
@@ -486,19 +516,6 @@
     }
   }
 
-  function isRelevantMutation(mutation) {
-    const target = mutation.target;
-    if (!(target instanceof Element)) return false;
-    if (target.closest(".search-advanced-items")) return true;
-    // The search panel itself (re)appearing.
-    for (const node of mutation.addedNodes) {
-      if (node instanceof Element && (node.matches(".search-advanced-items, .search-panel") || node.querySelector?.(".search-advanced-items"))) {
-        return true;
-      }
-    }
-    return false;
-  }
-
   // Typing into a weight makes it the user's; programmatic events are not trusted.
   document.addEventListener(
     "input",
@@ -514,8 +531,18 @@
     true
   );
 
+  // Cheap filter: the page renders hundreds of result nodes; only the filter panel matters.
   new MutationObserver((mutations) => {
-    if (mutations.some(isRelevantMutation)) schedule();
+    if (!panelElement || !panelElement.isConnected) {
+      if (document.querySelector(".search-advanced-items")) schedule();
+      return;
+    }
+    for (const mutation of mutations) {
+      if (panelElement.contains(mutation.target)) {
+        schedule();
+        return;
+      }
+    }
   }).observe(document.body ?? document.documentElement, { childList: true, subtree: true });
 
   // The trade site rewrites the URL (search state) without a navigation event visible here.

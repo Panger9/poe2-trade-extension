@@ -63,6 +63,14 @@ expectItem(LOCAL_EVASION, { category: "armour.helmet", base: "Ancestral Mail" },
 assertEqual(resolver.contextLabel({ base: "Ancestral Mail" }), "Body Armour (Str/Dex)", "archetype label");
 checks += 1;
 
+// An archetype that cannot roll the stat falls back to global, flagged (local +max ES on a Str helmet).
+const strHelmet = Object.entries(data.bases).find(([, key]) => key === `${data.categories.indexOf("armour.helmet")}|str`)[0];
+const esOnStrHelmet = resolver.resolve("explicit.stat_4052037485", { base: strHelmet });
+assertEqual(esOnStrHelmet.rollable, false, `local ES cannot roll on ${strHelmet}`);
+assertEqual(esOnStrHelmet.source, "global", "not rollable archetype uses global");
+expectItem("explicit.stat_4052037485", { category: "armour.helmet" }, data.pools.explicit.stat_4052037485.c[String(data.categories.indexOf("armour.helmet"))]);
+checks += 2;
+
 // Broad categories use the best member.
 expectItem(SPELL_DAMAGE, { category: "weapon.caster" }, 238);
 expectItem(LIFE, { category: "armour" }, 214);
