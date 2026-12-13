@@ -1,99 +1,86 @@
+// Builds the PoE2DB modifier page link for the current search (category, base, archetype).
+// Classic script: exposes globalThis.Poe2Db.
 (() => {
-  const POE2DB_BASE_URL = "https://poe2db.tw/us";
-  const ARCHETYPE_PAGE_RULES = [
-    {
-      pattern: /\bbody armour\b|\bbody armor\b|\barmou?r\b|\bcuirass\b|\bvest\b|\bcoat\b|\bgarb\b|\brobe\b|\bjacket\b/i,
-      page: "Body_Armours",
-      allowed: new Set(["str", "dex", "int", "str_dex", "str_int", "dex_int"]),
-      fallback: "str"
-    },
-    {
-      pattern: /\bhelmets?\b|\bhelms?\b|\bmasks?\b|\bhoods?\b|\bcrowns?\b/i,
-      page: "Helmets",
-      allowed: new Set(["str", "dex", "int", "str_dex", "str_int", "dex_int"]),
-      fallback: "str"
-    },
-    {
-      pattern: /\bgloves?\b|\bgauntlets?\b|\bmitts?\b/i,
-      page: "Gloves",
-      allowed: new Set(["str", "dex", "int", "str_dex", "str_int", "dex_int"]),
-      fallback: "str"
-    },
-    {
-      pattern: /\bboots?\b|\bgreaves?\b|\bshoes?\b|\bslippers?\b/i,
-      page: "Boots",
-      allowed: new Set(["str", "dex", "int", "str_dex", "str_int", "dex_int"]),
-      fallback: "str"
-    },
-    {
-      pattern: /\bshields?\b/i,
-      page: "Shields",
-      allowed: new Set(["str", "str_dex", "str_int"]),
-      fallback: "str"
-    }
-  ];
+  const BASE_URL = "https://poe2db.tw/us";
 
-  const MODIFIER_PAGE_RULES = [
-    [/crossbows?\b/i, "Crossbows"],
-    [/warstaves?\b|warstaff\b/i, "Warstaves"],
-    [/\b(?:quarter)?staves?\b|\b(?:quarter)?staff\b/i, "Staves"],
-    [/\bwands?\b/i, "Wands"],
-    [/\bsceptres?\b/i, "Sceptres"],
-    [/\bfoci\b|\bfocus\b/i, "Foci"],
-    [/\bquivers?\b/i, "Quivers"],
-    [/\bbows?\b/i, "Bows"],
-    [/\bclaws?\b/i, "Claws"],
-    [/\bdaggers?\b/i, "Daggers"],
-    [/\bflails?\b/i, "Flails"],
-    [/\bmaces?\b/i, "Maces"],
-    [/\bspears?\b/i, "Spears"],
-    [/\bswords?\b/i, "Swords"],
-    [/\baxes?\b/i, "Axes"],
-    [/\bshields?\b/i, "Shields"],
-    [/\bbody armour\b|\bbody armor\b|\barmou?r\b|\bcuirass\b|\bvest\b|\bcoat\b|\bgarb\b|\brobe\b|\bjacket\b/i, "Body_Armours"],
-    [/\bhelmets?\b|\bhelms?\b|\bmasks?\b|\bhoods?\b|\bcrowns?\b/i, "Helmets"],
-    [/\bgloves?\b|\bgauntlets?\b|\bmitts?\b/i, "Gloves"],
-    [/\bboots?\b|\bgreaves?\b|\bshoes?\b|\bslippers?\b/i, "Boots"],
-    [/\bamulets?\b|\btalismans?\b/i, "Amulets"],
-    [/\brings?\b|\bsignets?\b/i, "Rings"],
-    [/\bbelts?\b|\bsashes?\b|\bgirdles?\b|\bbuckles?\b/i, "Belts"],
-    [/\bjewels?\b/i, "Jewels"],
-    [/\btablets?\b/i, "Tablets"],
-    [/\bwaystones?\b/i, "Waystones"]
-  ];
+  // Trade category id -> PoE2DB page (verified against poe2db.tw for PoE2 1.0).
+  const CATEGORY_PAGES = {
+    "accessory.amulet": "Amulets",
+    "accessory.ring": "Rings",
+    "accessory.belt": "Belts",
+    "armour.helmet": "Helmets",
+    "armour.chest": "Body_Armours",
+    "armour.gloves": "Gloves",
+    "armour.boots": "Boots",
+    "armour.quiver": "Quivers",
+    "armour.shield": "Shields",
+    "armour.buckler": "Bucklers",
+    "armour.focus": "Foci",
+    "weapon.claw": "Claws",
+    "weapon.dagger": "Daggers",
+    "weapon.onesword": "One_Hand_Swords",
+    "weapon.oneaxe": "One_Hand_Axes",
+    "weapon.onemace": "One_Hand_Maces",
+    "weapon.spear": "Spears",
+    "weapon.flail": "Flails",
+    "weapon.twosword": "Two_Hand_Swords",
+    "weapon.twoaxe": "Two_Hand_Axes",
+    "weapon.twomace": "Two_Hand_Maces",
+    "weapon.warstaff": "Quarterstaves",
+    "weapon.talisman": "Talismans",
+    "weapon.bow": "Bows",
+    "weapon.crossbow": "Crossbows",
+    "weapon.wand": "Wands",
+    "weapon.sceptre": "Sceptres",
+    "weapon.staff": "Staves",
+    "weapon.rod": "Fishing_Rods",
+    "weapon.trap": "Traps",
+    "jewel": "Jewels",
+    "flask.life": "Life_Flasks",
+    "flask.mana": "Mana_Flasks",
+    "flask.charm": "Charms",
+    "map.waystone": "Waystones",
+    "map.tablet": "Tablets",
+    "sanctum.relic": "Relics"
+  };
+
+  // Only these pages have per-archetype sub pages (e.g. Body_Armours_str_dex).
+  const ARCHETYPE_PAGES = new Set(["armour.helmet", "armour.chest", "armour.gloves", "armour.boots"]);
+  const ARCHETYPES = new Set(["str", "dex", "int", "str_dex", "str_int", "dex_int", "str_dex_int"]);
 
   function pageUrl(page) {
-    return `${POE2DB_BASE_URL}/${page}#ModifiersCalc`;
+    return `${BASE_URL}/${page}#ModifiersCalc`;
   }
 
-  function archetypePageForItem(normalized, archetypeHint) {
-    if (!normalized) return null;
-
-    for (const rule of ARCHETYPE_PAGE_RULES) {
-      if (!rule.pattern.test(normalized)) continue;
-
-      const suffix = rule.allowed.has(archetypeHint) ? archetypeHint : rule.fallback;
-      return pageUrl(`${rule.page}_${suffix}`);
+  /**
+   * @param {{ category?: string|null, base?: string|null, archetype?: string|null }} context
+   */
+  function poe2dbUrl(context = {}) {
+    const category = context.category ?? null;
+    const page = category ? CATEGORY_PAGES[category] : null;
+    if (page) {
+      const archetype = ARCHETYPES.has(context.archetype) ? context.archetype : null;
+      return pageUrl(archetype && ARCHETYPE_PAGES.has(category) ? `${page}_${archetype}` : page);
     }
 
-    return null;
+    const base = String(context.base ?? "").replace(/\s+/g, " ").trim();
+    if (base) return `${BASE_URL}/${encodeURIComponent(base.replace(/ /g, "_"))}`;
+    return `${BASE_URL}/`;
   }
 
-  function poe2dbModifierUrlForItem(itemText, options = {}) {
-    const normalized = String(itemText ?? "").replace(/\s+/g, " ").trim();
-    const archetypeUrl = archetypePageForItem(normalized, options.archetypeHint ?? null);
-    if (archetypeUrl) return archetypeUrl;
-
-    for (const [pattern, page] of MODIFIER_PAGE_RULES) {
-      if (pattern.test(normalized)) {
-        return pageUrl(page);
-      }
-    }
-
-    return normalized
-      ? `${POE2DB_BASE_URL}/search?q=${encodeURIComponent(normalized)}`
-      : `${POE2DB_BASE_URL}/`;
+  // Equipment filters with a min/max set hint at the armour archetype when no base is selected.
+  function archetypeFromDefenceFilters(state) {
+    const filters = state?.filters?.equipment_filters?.filters ?? {};
+    const used = (key) => {
+      const value = filters[key];
+      return value && (value.min != null || value.max != null);
+    };
+    const parts = [];
+    if (used("ar")) parts.push("str");
+    if (used("ev")) parts.push("dex");
+    if (used("es")) parts.push("int");
+    return parts.length ? parts.join("_") : null;
   }
 
-  globalThis.poe2dbModifierUrlForItem = poe2dbModifierUrlForItem;
+  globalThis.Poe2Db = { poe2dbUrl, archetypeFromDefenceFilters, CATEGORY_PAGES };
 })();

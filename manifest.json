@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "PoE2 Trade Weight Autofill",
-  "version": "0.1.0",
-  "description": "Adds conservative normalized default weights to Path of Exile 2 Trade weighted-sum searches.",
+  "version": "1.0.0",
+  "description": "Pre-fills Path of Exile 2 Trade Weighted Sum weights with normalized defaults (100 / max roll) for the selected item type.",
   "icons": {
     "16": "src/icons/icon-16.png",
     "32": "src/icons/icon-32.png",
@@ -10,16 +10,14 @@
     "128": "src/icons/icon-128.png"
   },
   "permissions": [],
-  "host_permissions": [
-    "https://*.pathofexile.com/*"
-  ],
   "content_scripts": [
     {
       "matches": [
         "https://*.pathofexile.com/trade2/search/*"
       ],
       "js": [
-        "src/item-query.js",
+        "src/weights.js",
+        "src/trade-state.js",
         "src/poe2db.js",
         "src/content.js"
       ],

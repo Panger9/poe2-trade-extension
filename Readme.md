@@ -1,131 +1,68 @@
 # PoE2 Trade Weight Autofill
 
-A small browser extension for Path of Exile 2 Trade that helps players use
-weighted-sum searches without manually guessing stat weights.
+Browser extension for the Path of Exile 2 trade site (PoE2 1.0). It pre-fills
+**Weighted Sum** and **Weighted Sum v2** weights so you never have to look up roll
+ranges before building a weighted search.
 
-## Why?
+## What it does
 
-Weighted Sum is one of the most powerful tools on the PoE2 trade site. It allows
-players to compare items by combining multiple desired stats into a single score.
+- **Auto-fill:** every stat you add to a weighted group gets a weight immediately:
+  `weight = 100 / highest possible roll`. A perfect roll of any stat is worth about 100 points.
+- **Item-aware:** the maximum is taken for the selected item. Base type beats category,
+  armour bases also use their archetype (e.g. *Ancestral Mail* = Body Armour, Str/Dex).
+  Broad categories (*Any Caster Weapon*) use the best member.
+- **Your weights stay yours:** a weight you typed is never overwritten. Auto-filled
+  weights follow when you change the category or base. The ⚖ button in a group's header
+  refills the whole group (including your own values).
+- **Transparent:** hover a weight to see where it comes from. The thin marker on the weight field shows the source:
+  green = this item type, amber = any item (stat cannot roll on this item, or no item selected),
+  blue = your own value, red = no data (left empty).
+- **Also covers:** pseudo stats (total resistances, attributes, life …), fractured, crafted,
+  desecrated, augment (runes/soul cores), enchant/corruption and implicit stats, jewels, charms and flasks.
+  "Reduced …" stats get a negative weight so a perfect roll still adds +100.
+- **PoE2DB ↗** in the *Type Filters* header opens the modifier table of the selected item type.
 
-The problem is that choosing useful weights is difficult, especially for newer
-players. A stat with a large numerical range should not automatically dominate a
-stat with a smaller range. Without normalization, weighted searches often produce
-misleading results.
+## How it works
 
-This project provides a better starting point.
+The trade site keeps the complete search (stat ids in order, item category, base type)
+in the URL. The extension decodes that state, so it knows the exact stat id of every row,
+even when several stats share the same text (for example the two `# to Spirit` stats).
+If a URL ever carries no state, it falls back to matching the visible stat text and
+skips stats whose text is ambiguous.
 
-## Core Idea
+Roll maxima are generated at build time and shipped as one local JSON file (~170 KB).
+There are no backend calls during normal use.
 
-The extension adds a "Fill in weights" button to weighted-sum groups.
+## Data
 
-For each selected stat, it estimates a useful default weight based on the highest
-possible roll for that stat:
+`npm run build:data` writes `src/data/stat-maxes.json` from:
 
-```text
-weight = 100 / maxStat
-```
+- `https://www.pathofexile.com/api/trade2/data/stats`: trade stat ids and texts
+- PoB's PoE2 data export (`https://repoe-fork.github.io/pob-data/poe2`): modifiers
+  (`ModItem`, `ModVeiled`, `ModJewel`, `ModCharm`, `ModFlask`, `ModCorrupted`, `ModRunes`,
+  `Essence`), item bases with tags and implicits (`Bases/*`) and `QueryMods`
 
-This means a perfect roll contributes roughly `100` points, making different
-stats more comparable.
-
-The generated weights are not meant to be perfect. They are meant to be a strong
-baseline that players can tweak manually.
-
-## Example
-
-If maximum life can roll up to `150`:
-
-```text
-weight = 100 / 150 = 0.67
-```
-
-If fire resistance can roll up to `48`:
-
-```text
-weight = 100 / 48 = 2.08
-```
-
-A perfect roll of either stat now contributes about the same score.
-
-## Value for Players
-
-- Makes weighted-sum search easier to use
-- Helps beginners avoid random weight guessing
-- Gives a normalized baseline for item comparison
-- Keeps full manual control for advanced tweaking
-- Improves trade search quality without changing the trade site itself
-
-## Data Approach
-
-The extension should work only as a lightweight UI helper. The main engineering
-problem is clean, maintainable data.
-
-This project uses a build-time data script instead of runtime scraping:
-
-- Trade stat ids come from `https://www.pathofexile.com/api/trade2/data/stats`.
-- Roll ranges come from selected PoB/RePoE PoE2 mod exports, currently
-  `ModItem.min.json` and `ModVeiled.min.json`.
-- `npm run build:data` generates `src/data/stat-maxes.json`.
-
-The generated file is local extension data. The trade page does not need backend
-calls during normal use.
-
-At runtime, max values resolve in this order:
-
-```text
-context-specific stat max
-global stat max
-skip stat
-```
-
-If no match is found, the stat is skipped instead of guessed.
-
-## Extension Flow
-
-1. Detect weighted-sum groups on the trade page
-2. Add a "Fill in weights" button
-3. Read selected stats and item context
-4. Resolve max stat values from local JSON
-5. Calculate weights
-6. Fill the weight inputs automatically
-
-## Design Principle
-
-The extension should be conservative:
-
-- no backend calls during normal use
-- no modification of search logic
-- no aggressive DOM changes
-- unknown stats are marked or skipped
-- users can always edit generated weights manually
+Details, rules and known limits: [docs/data-strategy.md](docs/data-strategy.md).
 
 ## Development
 
-Requires Node.js 20 or newer.
-
-```bash
-npm run build:data
-npm run test:data
-```
-
-`npm run test:data` includes concrete context-sensitive checks for real examples
-such as `# to Spirit` on amulets, body armours, and staves.
-
-Load the folder as an unpacked Chrome extension during development.
-
-On Windows, this helper opens a separate Chrome/Edge profile with the local
-extension already loaded:
+Requires Node.js 20+.
 
 ```powershell
-powershell -ExecutionPolicy Bypass -File .\scripts\launch-chrome-dev.ps1
+npm install
+npm run build:data
+npm test
 ```
 
-For the current MVP, open the weighted-sum filters and look for the
-"Fill in weights" button in the lower control row, directly to the left of
-"Clear".
+Load the project folder as an unpacked extension (`chrome://extensions` or `brave://extensions`,
+Developer mode → *Load unpacked*). `scripts/launch-chrome-dev.ps1` starts Chrome/Edge with a separate
+profile and the extension loaded.
 
-## Goal
+Release steps: [docs/release-checklist.md](docs/release-checklist.md).
 
-Make PoE2 weighted-sum trading easier, faster, and more approachable, especially
-for players who understand what stats they want, but not how to weight them yet.
+## Design principles
+
+- Never change search logic, only fill weight fields the user can edit.
+- Never guess: unknown stats stay empty and are marked.
+- No layout shifts: controls have fixed sizes; feedback lives in tooltips and field markers.
+- Fast: one small JSON file, loaded once; DOM work is debounced and limited to the filter panel.

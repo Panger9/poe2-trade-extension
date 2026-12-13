@@ -6,6 +6,7 @@ const requiredPackageFiles = [
   "manifest.json",
   "src/content.js",
   "src/poe2db.js",
+  "src/trade-state.js",
   "src/weights.js",
   "src/data/stat-maxes.json",
   "src/icons/icon-16.png",
@@ -42,6 +43,12 @@ assert(manifest.description && manifest.description.length <= 132, "Manifest des
 assert(manifest.icons?.["128"], "Manifest must declare a 128 icon");
 assert(Array.isArray(manifest.content_scripts) && manifest.content_scripts.length > 0, "Missing content script");
 assert(!manifest.permissions?.length, "Extension should not request unnecessary permissions");
+assert(!manifest.host_permissions?.length, "Extension should not request host permissions");
+for (const script of manifest.content_scripts.flatMap((entry) => entry.js)) {
+  assert(existsSync(resolve(script)), `Content script missing: ${script}`);
+}
+const packageJson = await readJson("package.json");
+assert(packageJson.version === manifest.version, `package.json ${packageJson.version} != manifest ${manifest.version}`);
 
 for (const file of requiredPackageFiles) {
   assert(existsSync(resolve(file)), `Missing package file: ${file}`);
@@ -53,9 +60,16 @@ for (const [file, expected] of requiredStoreAssets.entries()) {
 }
 
 const data = await readJson("src/data/stat-maxes.json");
-assert(data.counts?.stats >= 1000, "Expected at least 1000 derived stats");
-assert(data.counts?.unknownPositiveWeightKeys === 0, "Unknown positive weight keys must be classified");
+assert(data.version === 2, "Expected stat data version 2");
+assert(Object.keys(data.pools?.explicit ?? {}).length >= 500, "Expected at least 500 explicit stats with maxima");
+assert(Object.keys(data.bases ?? {}).length >= 1000, "Expected base type map");
 
-assert(existsSync(resolve("release/poe2-trade-weight-autofill.zip")), "Release zip missing");
+const zipPath = resolve("release/poe2-trade-weight-autofill.zip");
+assert(existsSync(zipPath), "Release zip missing");
+const zipText = (await readFile(zipPath)).toString("latin1");
+assert(!zipText.includes("src\\"), "Release zip must use forward-slash paths");
+for (const file of [...requiredPackageFiles, ...manifest.content_scripts.flatMap((entry) => entry.js)]) {
+  assert(zipText.includes(file), `Release zip is missing ${file}`);
+}
 
 console.log("Release audit passed: manifest, package files, data, and store assets are present.");
