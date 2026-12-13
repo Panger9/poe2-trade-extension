@@ -9,8 +9,7 @@
     "build:assets": "node scripts/generate-store-assets.mjs",
     "build:release": "powershell -ExecutionPolicy Bypass -File scripts/build-release.ps1",
     "audit:release": "node scripts/audit-release.mjs",
-    "test": "npm run test:data && node scripts/test-item-query.mjs && node scripts/test-poe2db-links.mjs && node scripts/test-poe2db-button.mjs && node --check src/content.js && node --check src/item-query.js && node --check src/poe2db.js && node --check scripts/build-stat-weights.mjs && node --check scripts/data-config.mjs && node --check scripts/generate-store-assets.mjs && node --check scripts/audit-release.mjs && node --check scripts/test-poe2db-button.mjs",
-    "test:data": "node scripts/smoke-stat-data.mjs && node scripts/verify-stat-quality.mjs"
+    "test": "node tests/run-all.mjs"
   },
   "engines": {
     "node": ">=20"

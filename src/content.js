@@ -15,8 +15,14 @@
   const DB_BUTTON_CLASS = "poe2w-db";
   const LOG_PREFIX = "[poe2-weight-autofill]";
 
-  /** Weight values this extension wrote, per input. A differing value means the user edited it. */
-  const autoValues = new WeakMap();
+  /**
+   * Ownership per weight input: { statId, auto: value we wrote, user: typed/loaded by the user }.
+   * Inputs can be reused by the page for another stat (row removed above), so ownership is
+   * re-derived whenever an input shows a different stat.
+   */
+  const inputInfo = new WeakMap();
+  /** Every weight value written per stat id, to recognize our own values on reused inputs. */
+  const writtenValues = new Map();
   let resolverPromise = null;
   let textIndexPromise = null;
   let scanTimer = 0;
@@ -223,6 +229,20 @@
     input.title = title;
   }
 
+  function ownership(input, statId, current) {
+    let info = inputInfo.get(input);
+    if (info && info.statId == null) info.statId = statId;
+    if (!info || info.statId !== statId) {
+      const ours = current !== "" && writtenValues.get(statId)?.has(current);
+      // A value we did not write (typed, or loaded with a saved search) belongs to the user.
+      info = { statId, auto: ours ? current : null, user: current !== "" && !ours };
+      inputInfo.set(input, info);
+    } else if (current !== "" && current !== info.auto) {
+      info.user = true;
+    }
+    return info;
+  }
+
   function fillRow({ row, statId, ambiguous }, context, resolver, force) {
     const input = row.querySelector("input.weight");
     if (!input) return "none";
@@ -246,17 +266,25 @@
     annotate(row, input, status, describe(resolved));
 
     const current = normalize(input.value);
-    const previousAuto = autoValues.get(input);
-    const canWrite = force || current === "" || (previousAuto != null && current === previousAuto);
+    const info = ownership(input, statId, current);
+    const focused = document.activeElement === input;
+    const canWrite = force || (!info.user && !focused && (current === "" || current === info.auto));
     if (!canWrite) {
-      row.dataset.poe2w = "manual";
-      input.title = `Your weight is kept. Suggested: ${resolved.weight}\n${describe(resolved)}`;
-      return "manual";
+      if (info.user) {
+        row.dataset.poe2w = "manual";
+        input.title = `Your weight is kept. Suggested: ${resolved.weight}\n${describe(resolved)}`;
+        return "manual";
+      }
+      return status;
     }
 
     const next = String(resolved.weight);
     if (current !== next) setInputValue(input, next);
-    autoValues.set(input, next);
+    info.auto = next;
+    info.user = false;
+    const written = writtenValues.get(statId) ?? new Set();
+    written.add(next);
+    writtenValues.set(statId, written);
     return status;
   }
 
@@ -470,6 +498,21 @@
     }
     return false;
   }
+
+  // Typing into a weight makes it the user's; programmatic events are not trusted.
+  document.addEventListener(
+    "input",
+    (event) => {
+      const input = event.target;
+      if (!event.isTrusted || !(input instanceof HTMLInputElement) || !input.classList.contains("weight")) return;
+      const info = inputInfo.get(input) ?? { statId: null, auto: null, user: false };
+      info.user = true;
+      inputInfo.set(input, info);
+      const row = input.closest(".filter");
+      if (row?.dataset.poe2w) row.dataset.poe2w = "manual";
+    },
+    true
+  );
 
   new MutationObserver((mutations) => {
     if (mutations.some(isRelevantMutation)) schedule();

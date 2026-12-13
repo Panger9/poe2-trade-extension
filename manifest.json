@@ -10,13 +10,10 @@
     "128": "src/icons/icon-128.png"
   },
   "permissions": [],
-  "host_permissions": [
-    "https://www.pathofexile.com/trade2/*"
-  ],
   "content_scripts": [
     {
       "matches": [
-        "https://www.pathofexile.com/trade2/search/*"
+        "https://*.pathofexile.com/trade2/search/*"
       ],
       "js": [
         "src/weights.js",

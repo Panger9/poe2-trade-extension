@@ -1,70 +1,84 @@
 # Data Strategy
 
-The extension should not call a backend while a player uses the trade site.
-All stat maxima are generated at build time and shipped as local JSON.
+All roll maxima are generated at build time (`npm run build:data`) and shipped as
+`src/data/stat-maxes.json`. The extension makes no backend calls while you trade.
+Configuration (sources, item categories, slot mappings, pseudo stats) lives in
+`scripts/data-config.mjs`; update that file first after a game patch.
 
 ## Sources
 
-- `https://www.pathofexile.com/api/trade2/data/stats`
-  - Canonical stat ids and labels used by the current PoE2 trade site.
-  - This keeps the extension aligned with the filters players actually select.
-- `https://repoe-fork.github.io/pob-data/poe2/ModItem.min.json`
-  - Structured PoE2 item mod data used by the Path of Building data ecosystem.
-  - Contains regular item trade hashes, roll ranges, and item weighting contexts.
-- `https://repoe-fork.github.io/pob-data/poe2/ModVeiled.min.json`
-  - Contains special/desecrated-style item modifiers such as Amanamu staff mods.
-  - This is required for real trade results like `# to Spirit` on staves.
+| Source | Used for |
+| --- | --- |
+| `api/trade2/data/stats` | Trade stat ids, groups and texts (the templates values are parsed against) |
+| PoB `ModItem` | Explicit, fractured and desecrated item prefixes/suffixes |
+| PoB `ModVeiled` | Desecrated (Abyssal lord) modifiers |
+| PoB `ModJewel`, `ModCharm`, `ModFlask` | Jewels, charms, life/mana flasks |
+| PoB `ModCorrupted` | Corruption outcomes (trade group *enchant*) |
+| PoB `Essence` | Essence-only explicit modifiers per item class |
+| PoB `ModRunes` | Runes, soul cores, idols (trade group *augment*), incl. *Bonded* effects |
+| PoB `Bases/*` | Base types → trade category, armour archetype, tags, implicits |
+| PoB `QueryMods` | Fills implicit/enchant/augment stats not derivable otherwise; independent cross-check |
 
-The active source list and accepted item-context keys live in
-`scripts/data-config.mjs`. Update that file first when a new PoE2 patch adds
-sources or item groups.
+PoB's `ModMaster` export is legacy data (it does not match the 1.0 trade *crafted* stats), so
+crafted stats reuse the explicit ranges.
 
-## Derivation
+## Rules
 
-For every PoB item mod with a trade hash:
+1. **Spawn rule:** a modifier counts for a base type if the *first* of its weight keys that the
+   base has carries a positive weight (the game's rule). Bases are grouped into variants:
+   trade category, plus archetype for armour (`str`, `dex_int`, …).
+2. **Value parsing:** each modifier line is matched against the trade text of its hash
+   (`# to maximum Life` ↔ `+(10-15) to maximum Life`). The value is the highest roll.
+   Multi-value stats use the average, like the trade site does:
+   `Adds (3-4) to (5-8)` → `(4 + 8) / 2 = 6`.
+3. **Negative stats:** `(36-40)% reduced X` is a negative `#% increased X` on the trade site.
+   Stats that can only roll negative keep the most negative value, so their weight is negative.
+4. **Flags:** value-less stats (`Dazes on Hit`) count as 1; hidden chances use the chance.
+5. **Pseudo stats:** maximum of the best single contributing explicit modifier, with the
+   contribution factor (all-resistance counts 3× for *total Elemental Resistance*).
+   Count stats (`# Modifiers`) have no range and are skipped.
 
-1. Match the hash to one or more trade stat ids, for example `explicit.stat_4067062424`.
-2. Parse positive numeric values from the roll text.
-3. Keep the largest value seen for that stat.
-4. If the mod has positive item `weightKey` contexts, also keep context-specific maxima.
-
-Runtime weight calculation remains simple:
-
-```text
-weight = 100 / max
-```
-
-## Conservative Behavior
-
-The generated data intentionally skips anything it cannot derive from structured inputs.
-At runtime, unknown stats should not receive guessed weights.
-
-Fallback order:
+## Runtime resolution
 
 ```text
-context-specific stat max
-global stat max
-skip stat
+base type known      → value for its variant (archetype), else its category
+category known       → value for the category (unions: best member)
+stat cannot roll     → global maximum, marked amber ("cannot roll on …")
+nothing selected     → global maximum
+no data              → weight left empty, marked red
 ```
 
-## Known Limits
+`weight = 100 / max`, rounded to 3 significant digits.
 
-- Multi-number stats such as `Adds # to # Cold damage` currently use the largest positive number in the roll text. That is a reasonable first baseline, but not the same as average damage.
-- Pseudo stats are mostly not derivable from item mod rolls and should remain skipped unless a separate, explicit model is added.
-- Trade hashes are shared across stat groups such as explicit, fractured, enchant, augment, and desecrated. The current data model derives maxima by hash and mirrors them to each matching trade stat id where the trade site exposes that hash.
-- The first content-script DOM integration is intentionally heuristic because the trade site is a React app without a public extension API.
+## Output format (v2)
 
-## Quality Checks
+```jsonc
+{
+  "version": 2,
+  "categories": ["accessory.amulet", "..."],      // index = category code
+  "categoryUnions": { "weapon.caster": [25, 26, 27] },
+  "groups": { "fractured": "explicit", "crafted": "explicit", "...": "..." }, // trade group -> pool
+  "bases": { "Ancestral Mail": "4|str_dex" },     // base -> category code [| archetype]
+  "pools": {
+    "explicit": {
+      "stat_3299347043": { "g": 214, "c": { "1": 119, "4": 214 }, "a": { "4|str": 214 } }
+    }
+  }
+}
+```
 
-`npm run test:data` runs both a smoke test and concrete source-derived checks for
-context-sensitive maxima. Covered examples include:
+`g` = global maximum, `c` = per category code, `a` = per archetype (only where it differs from `c`).
 
-- `# to Spirit`: amulet `50`, body armour `61`, staff `50`
-- `# to maximum Life`: ring `119`, belt `174`, body armour `214`
-- `% increased Spell Damage`: amulet `30`, wand `119`, staff `238`
-- `# to Level of all Lightning Spell Skills`: wand `5`, staff `7`
-- `Gain # Mana per enemy killed`: ring `27`, staff `45`
+## Quality checks
 
-The build also records `unknownPositiveWeightKeys`. The smoke test fails if this
-count is non-zero, forcing new item groups or source tags to be classified
-instead of silently ignored.
+- `tests/data.test.mjs` checks concrete values, e.g. life ring 119 / belt 174 / body armour 214,
+  spell damage amulet 30 / wand 119 / staff 238, `Adds # to # Cold damage to Attacks` ring 30.5,
+  local evasion on *Ancestral Mail* 161, and requires ≥ 95 % agreement with PoB `QueryMods`.
+- `data/build-report.json` (not shipped) lists coverage per trade group, unparsed lines and
+  every disagreement with `QueryMods`.
+
+## Known limits
+
+- Augment stats use the best single rune/soul core, not several sockets combined.
+- Unique-only stats have no data (uniques are not part of weighted rare searches).
+- QueryMods fill-ins for broad slots (`1HWeapon`, `2HWeapon`) apply to all members.

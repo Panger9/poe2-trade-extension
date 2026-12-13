@@ -1,47 +1,34 @@
 # Release Checklist
 
-## Local Validation
+## Local validation
 
 ```powershell
-npm run build:data
-npm run build:assets
-npm run build:release
+npm install
+npm run build:data      # refresh after every game patch (DATA_CACHE=<dir> reuses downloads)
 npm test
+npm run build:release
 npm run audit:release
 ```
 
-## Chrome Web Store Upload
+Check `data/build-report.json`: coverage per trade group and the PoB `QueryMods` agreement
+(tests require ≥ 95 %).
 
-Upload:
+## Manual browser check
 
-```text
-release/poe2-trade-weight-autofill.zip
-```
+1. Load the project folder as an unpacked extension (Developer mode → *Load unpacked*).
+2. Open `https://www.pathofexile.com/trade2/search/poe2/Standard`.
+3. Set *Item Category* to *Ring*, add a *Weighted Sum v2* group and add `# to maximum Life`
+   → weight `0.84` appears immediately (100 / 119), green marker.
+4. Add `+#% total to Fire Resistance` → `2.22`. Add `Adds # to # Cold damage to Attacks` → `3.28`.
+5. Type your own weight into one row, switch the category to *Belt*: your value stays (blue marker),
+   life changes to `0.575`.
+6. Click the ⚖ button in the group header → all rows are refilled.
+7. Click *PoE2DB ↗* in the *Type Filters* header → `Belts#ModifiersCalc` opens.
+8. Check that the search controls (Search / Clear / Show Filters) do not move or wrap.
 
-Listing assets are in:
+## Chrome Web Store upload
 
-```text
-store_ressource/
-```
+Upload `release/poe2-trade-weight-autofill.zip`. Listing text and assets: `store_ressource/`.
 
-## Manual Browser Check
-
-1. Load the project folder as an unpacked extension.
-2. Open `https://www.pathofexile.com/trade2/search/Standard`.
-3. Add a Weighted Sum stat group.
-4. Add at least two stats with known data, for example:
-   - `Gain # Mana per enemy killed`
-   - `# to Spirit`
-5. Click `Fill in weights`.
-6. Confirm weights are filled and feedback mentions context/global/skipped counts.
-7. Click `PoE2DB` and confirm a new PoE2DB modifier tab opens, for example `Wands#ModifiersCalc` for wand searches.
-
-## Known Manual Store Fields
-
-Some Chrome Web Store fields cannot be completed from the repository:
-
-- Developer account registration
-- Distribution regions
-- Privacy questionnaire confirmation
-- Optional verified publisher URL
-- Final manual screenshot replacement, if you prefer real screenshots over generated placeholders
+Fields that cannot be completed from the repository: distribution regions, privacy questionnaire
+confirmation, optional verified publisher URL.
