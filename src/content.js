@@ -383,13 +383,14 @@
     const style = document.createElement("style");
     style.id = STYLE_ID;
     style.textContent = `
-      .${FILL_BUTTON_CLASS} {
+      .search-advanced-pane .btn.${FILL_BUTTON_CLASS} {
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 30px;
+        width: 39px !important;
+        min-width: 39px !important;
         height: 30px;
-        padding: 0;
+        padding: 0 !important;
         color: #c8b68c;
         background: transparent;
         border: 0;
@@ -398,7 +399,7 @@
       }
       .${FILL_BUTTON_CLASS}:hover { color: #fff1cf; background-color: rgba(255,255,255,.06); }
       .${FILL_BUTTON_CLASS}.poe2w-flash { color: #9fe07a; }
-      .${FILL_BUTTON_CLASS} svg { width: 18px; height: 18px; pointer-events: none; }
+      .${FILL_BUTTON_CLASS} svg { flex: 0 0 18px; width: 18px; height: 18px; pointer-events: none; }
       .search-advanced-pane .filter[data-poe2w] input.weight { transition: box-shadow .2s; }
       .search-advanced-pane .filter[data-poe2w="item"] input.weight { box-shadow: inset 3px 0 0 #7bb661; }
       .search-advanced-pane .filter[data-poe2w="global"] input.weight { box-shadow: inset 3px 0 0 #d9a441; }

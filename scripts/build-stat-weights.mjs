@@ -23,10 +23,13 @@ import {
   QUERY_SLOT_CATEGORIES,
   RUNE_SLOT_CATEGORIES,
   RUNE_SOURCE,
+  TRADE_ITEMS_URL,
+  TRADE_ITEM_GROUPS,
   TRADE_STATS_URL,
+  BASE_PREFIXES,
   USER_AGENT,
   archetypeForBase,
-  categoryForBase
+  categoryForBase,
 } from "./data-config.mjs";
 import { valueFromModLine } from "./mod-values.mjs";
 
@@ -107,6 +110,81 @@ function collectVariants(baseFiles) {
   }
 
   return { variants, baseVariant, baseImplicits };
+}
+
+// Bases the trade site lists but PoB data lacks (1.0 rune variants and new bases).
+// Rune variants take their plain base's variant. Other new bases take the variant of
+// their neighbours in the trade list, which is ordered by item class: both neighbours
+// must agree on the category (or the base's last word must match one side); the
+// archetype is kept only when both agree, else the base falls back to its category.
+function addTradeBases(itemsPayload, baseVariant) {
+  const stripPrefix = (name) => {
+    const prefix = BASE_PREFIXES.find((p) => name.startsWith(p));
+    return prefix ? name.slice(prefix.length) : name;
+  };
+  const lastWord = (name) => name.split(" ").pop();
+  const added = { prefixed: 0, neighbours: 0, unresolved: [] };
+
+  for (const group of itemsPayload.result ?? []) {
+    if (!TRADE_ITEM_GROUPS.includes(group.id)) continue;
+    const types = [...new Set(group.entries.filter((e) => !e.flags?.unique && e.type).map((e) => e.type))];
+    const known = (name) => baseVariant[name] ?? baseVariant[stripPrefix(name)];
+
+    for (const name of types) {
+      if (baseVariant[name]) continue;
+      if (known(name)) {
+        baseVariant[name] = known(name);
+        added.prefixed += 1;
+      }
+    }
+
+    // Repeat until stable: a resolved base can settle its neighbours.
+    let progress = true;
+    while (progress) {
+      progress = false;
+      for (let i = 0; i < types.length; i += 1) {
+        const name = types[i];
+        if (baseVariant[name]) continue;
+        const plain = stripPrefix(name);
+        if (baseVariant[plain]) {
+          baseVariant[name] = baseVariant[plain];
+          added.prefixed += 1;
+          continue;
+        }
+        let prev = null;
+        let next = null;
+        for (let j = i - 1; j >= 0 && !prev; j -= 1)
+          prev = known(types[j]) ? { key: known(types[j]) } : null;
+        for (let j = i + 1; j < types.length && !next; j += 1)
+          next = known(types[j]) ? { key: known(types[j]) } : null;
+        const sides = [prev, next].filter(Boolean);
+        const category = (side) => side.key.split("|")[0];
+        let picked = null;
+        if (sides.length === 1 || (sides.length === 2 && category(sides[0]) === category(sides[1]))) {
+          picked = sides;
+        } else if (sides.length === 2) {
+          const word = lastWord(plain);
+          const matching = sides.filter((side) =>
+            Object.entries(baseVariant).some(
+              ([base, key]) => key.split("|")[0] === category(side) && lastWord(base) === word,
+            ),
+          );
+          if (matching.length === 1) picked = matching;
+        }
+        if (!picked) continue;
+        const keys = new Set(picked.map((side) => side.key));
+        baseVariant[name] = keys.size === 1 ? picked[0].key : category(picked[0]);
+        added.neighbours += 1;
+        progress = true;
+      }
+    }
+  }
+  added.unresolved = Object.values(itemsPayload.result ?? {}).flatMap((group) =>
+    TRADE_ITEM_GROUPS.includes(group.id)
+      ? [...new Set(group.entries.filter((e) => !e.flags?.unique && e.type && !baseVariant[e.type]).map((e) => e.type))]
+      : [],
+  );
+  return added;
 }
 
 // PoE spawn rule: the first weight key the item has decides the spawn weight.
@@ -220,7 +298,9 @@ function finalize(acc, variants, categoryIndex) {
       const c = {};
       const a = {};
       let global = null;
-      for (const [category, value] of [...categoryValues].sort(([x], [y]) => categoryIndex.get(x) - categoryIndex.get(y))) {
+      for (const [category, value] of [...categoryValues].sort(
+        ([x], [y]) => categoryIndex.get(x) - categoryIndex.get(y),
+      )) {
         c[categoryIndex.get(category)] = round(value);
         global = better(global, value);
       }
@@ -233,7 +313,8 @@ function finalize(acc, variants, categoryIndex) {
       // Archetypes of a rollable category that cannot roll the stat are marked with 0.
       for (const category of categoryValues.keys()) {
         for (const variant of variantsByCategory.get(category) ?? []) {
-          if (variant.archetype && !variantValues.has(variant.key)) a[`${categoryIndex.get(category)}|${variant.archetype}`] = 0;
+          if (variant.archetype && !variantValues.has(variant.key))
+            a[`${categoryIndex.get(category)}|${variant.archetype}`] = 0;
         }
       }
 
@@ -255,18 +336,23 @@ function templateFor(tradeEntries, preferredGroups) {
 async function main() {
   const tradeStatsPayload = await fetchJson(TRADE_STATS_URL, "trade-stats.json");
   const sourcePayloads = await Promise.all(
-    MOD_SOURCES.map(async (source) => ({ ...source, payload: await fetchJson(pobUrl(source.name), `${source.name}.json`) }))
+    MOD_SOURCES.map(async (source) => ({
+      ...source,
+      payload: await fetchJson(pobUrl(source.name), `${source.name}.json`),
+    })),
   );
   const [essencePayload, runePayload, queryModsPayload, ...baseFiles] = await Promise.all([
     fetchJson(pobUrl(ESSENCE_SOURCE.name), `${ESSENCE_SOURCE.name}.json`),
     fetchJson(pobUrl(RUNE_SOURCE.name), `${RUNE_SOURCE.name}.json`),
     fetchJson(pobUrl(QUERY_MODS_SOURCE.name), `${QUERY_MODS_SOURCE.name}.json`),
-    ...BASE_FILES.map((name) => fetchJson(pobUrl(`Bases/${name}`), `Bases/${name}.json`))
+    ...BASE_FILES.map((name) => fetchJson(pobUrl(`Bases/${name}`), `Bases/${name}.json`)),
   ]);
 
   const { byHash, entries: tradeEntries } = collectTradeStats(tradeStatsPayload);
   const tradeIds = new Set(tradeEntries.map((entry) => entry.id));
   const { variants, baseVariant, baseImplicits } = collectVariants(baseFiles);
+  const tradeItemsPayload = await fetchJson(TRADE_ITEMS_URL, "trade-items.json");
+  const tradeBases = addTradeBases(tradeItemsPayload, baseVariant);
   const categoryIds = Object.keys(CATEGORIES);
   const categoryIndex = new Map(categoryIds.map((id, index) => [id, index]));
 
@@ -276,7 +362,8 @@ async function main() {
     unparsedLines: [],
     looseParses: 0,
     exactParses: 0,
-    modsWithoutSpawn: 0
+    modsWithoutSpawn: 0,
+    tradeBases,
   };
 
   function poolForGroup(group) {
@@ -390,7 +477,8 @@ async function main() {
         for (const entry of bondedTemplates) {
           const parsed = valueFromModLine(line, entry.text, { strict: true });
           if (!parsed) continue;
-          for (const category of categories) acc.addCategory("rune", entry.tail, category, parsed.value, `Rune:${runeName}:bonded`);
+          for (const category of categories)
+            acc.addCategory("rune", entry.tail, category, parsed.value, `Rune:${runeName}:bonded`);
         }
       }
     }
@@ -427,7 +515,7 @@ async function main() {
 
   // 6. Pseudo stats: best single contributing explicit modifier.
   const explicitTailByText = new Map(
-    tradeEntries.filter((entry) => entry.group === "explicit").map((entry) => [entry.text, entry.tail])
+    tradeEntries.filter((entry) => entry.group === "explicit").map((entry) => [entry.text, entry.tail]),
   );
   const pools = finalize(acc, variants, categoryIndex);
   const pseudoPool = {};
@@ -449,7 +537,8 @@ async function main() {
     const archKeys = new Set();
     for (const [stat, multiplier] of stats) {
       pseudo.g = Math.max(pseudo.g, stat.g * multiplier);
-      for (const [cat, value] of Object.entries(stat.c)) pseudo.c[cat] = Math.max(pseudo.c[cat] ?? 0, value * multiplier);
+      for (const [cat, value] of Object.entries(stat.c))
+        pseudo.c[cat] = Math.max(pseudo.c[cat] ?? 0, value * multiplier);
       Object.keys(stat.a ?? {}).forEach((key) => archKeys.add(key));
     }
     for (const key of archKeys) {
@@ -474,12 +563,13 @@ async function main() {
     formula: "weight = 100 / max",
     sources: {
       tradeStats: TRADE_STATS_URL,
-      pobData: POB_BASE_URL
+      tradeItems: TRADE_ITEMS_URL,
+      pobData: POB_BASE_URL,
     },
     categories: categoryIds,
     categoryLabels: CATEGORIES,
     categoryUnions: Object.fromEntries(
-      Object.entries(CATEGORY_UNIONS).map(([id, members]) => [id, members.map((member) => categoryIndex.get(member))])
+      Object.entries(CATEGORY_UNIONS).map(([id, members]) => [id, members.map((member) => categoryIndex.get(member))]),
     ),
     archetypes: ARMOUR_ARCHETYPES,
     groups: GROUP_POOLS,
@@ -489,9 +579,9 @@ async function main() {
         .map(([name, key]) => {
           const [category, archetype] = key.split("|");
           return [name, archetype ? `${categoryIndex.get(category)}|${archetype}` : `${categoryIndex.get(category)}`];
-        })
+        }),
     ),
-    pools
+    pools,
   };
 
   await mkdir(dirname(OUTPUT_PATH), { recursive: true });
@@ -528,20 +618,31 @@ async function main() {
     exactParses: report.exactParses,
     looseParses: report.looseParses,
     modsWithoutSpawn: report.modsWithoutSpawn,
+    tradeBases: { prefixed: tradeBases.prefixed, neighbours: tradeBases.neighbours, unresolved: tradeBases.unresolved },
     unmatchedModHashes: report.unmatchedModHashes.size,
     queryModsComparison: {
       compared: comparison.compared,
       equal: comparison.equal,
-      mismatches: comparison.mismatches.slice(0, 300)
+      mismatches: comparison.mismatches.slice(0, 300),
     },
-    unparsedLines: report.unparsedLines
+    unparsedLines: report.unparsedLines,
   };
   await mkdir(dirname(REPORT_PATH), { recursive: true });
   await writeFile(REPORT_PATH, `${JSON.stringify(reportOutput, null, 2)}\n`, "utf8");
 
   console.log(`Wrote ${OUTPUT_PATH} (${(reportOutput.outputBytes / 1024).toFixed(0)} KiB)`);
-  console.log("Coverage:", Object.entries(coverage).map(([group, value]) => `${group} ${value.withMax}/${value.tradeStats}`).join(", "));
-  console.log(`Parses: ${report.exactParses} exact, ${report.looseParses} loose, ${report.unparsedLines.length} unparsed`);
+  console.log(
+    `Trade bases: ${tradeBases.prefixed} rune variants, ${tradeBases.neighbours} from neighbours, unresolved: ${tradeBases.unresolved.join(", ") || "none"}`,
+  );
+  console.log(
+    "Coverage:",
+    Object.entries(coverage)
+      .map(([group, value]) => `${group} ${value.withMax}/${value.tradeStats}`)
+      .join(", "),
+  );
+  console.log(
+    `Parses: ${report.exactParses} exact, ${report.looseParses} loose, ${report.unparsedLines.length} unparsed`,
+  );
   console.log(`QueryMods cross-check: ${comparison.equal}/${comparison.compared} category maxima identical`);
 }
 

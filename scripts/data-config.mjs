@@ -3,6 +3,11 @@
 
 export const POB_BASE_URL = "https://repoe-fork.github.io/pob-data/poe2";
 export const TRADE_STATS_URL = "https://www.pathofexile.com/api/trade2/data/stats";
+// Item base list of the trade site; fills bases that PoB data does not have yet.
+export const TRADE_ITEMS_URL = "https://www.pathofexile.com/api/trade2/data/items";
+export const TRADE_ITEM_GROUPS = ["accessory", "armour", "flask", "jewel", "weapon"];
+// Base name prefixes of 1.0 rune variants; they share the plain base's mods.
+export const BASE_PREFIXES = ["Runeforged ", "Runemastered "];
 export const USER_AGENT = "poe2-trade-weight-autofill/1.0 data-builder";
 
 // Regular modifier pools. `groups` lists the trade stat groups a pool feeds.

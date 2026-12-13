@@ -18,6 +18,7 @@ Configuration (sources, item categories, slot mappings, pseudo stats) lives in
 | PoB `ModRunes` | Runes, soul cores, idols (trade group *augment*), incl. *Bonded* effects |
 | PoB `Bases/*` | Base types → trade category, armour archetype, tags, implicits |
 | PoB `QueryMods` | Fills implicit/enchant/augment stats not derivable otherwise; independent cross-check |
+| Trade `/api/trade2/data/items` | 1.0 bases PoB lacks: *Runeforged*/*Runemastered* variants take their plain base; new bases take the class of their neighbours in the (class-ordered) list |
 
 PoB's `ModMaster` export is legacy data (it does not match the 1.0 trade *crafted* stats), so
 crafted stats reuse the explicit ranges.

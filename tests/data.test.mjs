@@ -104,6 +104,20 @@ assertEqual(resolver.resolve("pseudo.pseudo_number_of_affix_mods", {}), null, "c
 assertEqual(resolver.resolve("garbage", {}), null, "malformed id");
 checks += 3;
 
+// 1.0 bases missing from PoB data come from the trade item list.
+const variantOf = (base) => {
+  const variant = resolver.variantForBase(base);
+  return variant && (variant.archetype ? `${variant.category}|${variant.archetype}` : variant.category);
+};
+assertEqual(variantOf("Runeforged Ancestral Mail"), "armour.chest|str_dex", "Runeforged variant");
+assertEqual(variantOf("Runemastered Plumed Cap"), "armour.helmet|dex", "Runemastered variant of a new base");
+assertEqual(variantOf("Phantom Kris"), "weapon.dagger", "new dagger base");
+assertEqual(variantOf("Basket Trap"), "weapon.trap", "new trap at a class boundary");
+assertEqual(variantOf("Claymore"), "weapon.twosword", "new two-hand sword base");
+assertEqual(variantOf("Destroyer Mitts"), "armour.gloves", "ambiguous archetype falls back to category");
+expectItem(LOCAL_EVASION, { base: "Runeforged Ancestral Mail" }, 161);
+checks += 6;
+
 // Category labels round-trip for the DOM fallback.
 assertEqual(resolver.categoryFromLabel("Quarterstaff"), "weapon.warstaff", "Quarterstaff label");
 assertEqual(resolver.categoryFromLabel("Any Caster Weapon"), "weapon.caster", "union label");

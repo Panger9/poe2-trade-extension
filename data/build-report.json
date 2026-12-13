@@ -1,6 +1,6 @@
 {
-  "generatedAt": "2026-12-13T20:31:00.732Z",
-  "outputBytes": 190048,
+  "generatedAt": "2026-12-13T20:37:51.101Z",
+  "outputBytes": 192873,
   "coverage": {
     "explicit": {
       "tradeStats": 3668,
@@ -103,6 +103,15 @@
   "exactParses": 3374,
   "looseParses": 404,
   "modsWithoutSpawn": 1259,
+  "tradeBases": {
+    "prefixed": 23,
+    "neighbours": 89,
+    "unresolved": [
+      "Scarlet Pendant",
+      "Prospero's Coin",
+      "Rotwood Oar"
+    ]
+  },
   "unmatchedModHashes": 17,
   "queryModsComparison": {
     "compared": 2923,
