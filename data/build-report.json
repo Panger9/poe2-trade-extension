@@ -1,0 +1,1130 @@
+{
+  "generatedAt": "2026-12-13T20:18:01.531Z",
+  "outputBytes": 176395,
+  "coverage": {
+    "explicit": {
+      "tradeStats": 3668,
+      "withMax": 652
+    },
+    "fractured": {
+      "tradeStats": 1351,
+      "withMax": 512
+    },
+    "crafted": {
+      "tradeStats": 1072,
+      "withMax": 166
+    },
+    "desecrated": {
+      "tradeStats": 817,
+      "withMax": 567
+    },
+    "enchant": {
+      "tradeStats": 1091,
+      "withMax": 101
+    },
+    "implicit": {
+      "tradeStats": 271,
+      "withMax": 133
+    },
+    "rune": {
+      "tradeStats": 602,
+      "withMax": 555
+    },
+    "pseudo": {
+      "tradeStats": 36,
+      "withMax": 17
+    }
+  },
+  "variants": [
+    "accessory.amulet",
+    "accessory.belt",
+    "accessory.ring",
+    "armour.boots",
+    "armour.boots|dex",
+    "armour.boots|dex_int",
+    "armour.boots|int",
+    "armour.boots|str",
+    "armour.boots|str_dex",
+    "armour.boots|str_dex_int",
+    "armour.boots|str_int",
+    "armour.buckler|dex",
+    "armour.chest|dex",
+    "armour.chest|dex_int",
+    "armour.chest|int",
+    "armour.chest|str",
+    "armour.chest|str_dex",
+    "armour.chest|str_dex_int",
+    "armour.chest|str_int",
+    "armour.focus|int",
+    "armour.gloves|dex",
+    "armour.gloves|dex_int",
+    "armour.gloves|int",
+    "armour.gloves|str",
+    "armour.gloves|str_dex",
+    "armour.gloves|str_dex_int",
+    "armour.gloves|str_int",
+    "armour.helmet",
+    "armour.helmet|dex",
+    "armour.helmet|dex_int",
+    "armour.helmet|int",
+    "armour.helmet|str",
+    "armour.helmet|str_dex",
+    "armour.helmet|str_dex_int",
+    "armour.helmet|str_int",
+    "armour.quiver",
+    "armour.shield",
+    "armour.shield|str",
+    "armour.shield|str_dex",
+    "armour.shield|str_int",
+    "flask.charm",
+    "flask.life",
+    "flask.mana",
+    "jewel",
+    "weapon.bow",
+    "weapon.claw",
+    "weapon.crossbow",
+    "weapon.dagger",
+    "weapon.flail",
+    "weapon.oneaxe",
+    "weapon.onemace",
+    "weapon.onesword",
+    "weapon.rod",
+    "weapon.sceptre",
+    "weapon.spear",
+    "weapon.staff",
+    "weapon.talisman",
+    "weapon.trap",
+    "weapon.twoaxe",
+    "weapon.twomace",
+    "weapon.twosword",
+    "weapon.wand",
+    "weapon.warstaff"
+  ],
+  "exactParses": 3366,
+  "looseParses": 404,
+  "modsWithoutSpawn": 1259,
+  "unmatchedModHashes": 17,
+  "queryModsComparison": {
+    "compared": 2923,
+    "equal": 2798,
+    "mismatches": [
+      {
+        "tradeId": "explicit.stat_53045048",
+        "slot": "Shield",
+        "category": "armour.shield",
+        "expected": 261,
+        "actual": 141
+      },
+      {
+        "tradeId": "explicit.stat_124859000",
+        "slot": "Body Armour",
+        "category": "armour.chest",
+        "expected": 52,
+        "actual": 110
+      },
+      {
+        "tradeId": "explicit.stat_210067635",
+        "slot": "2HWeapon",
+        "category": "weapon.bow",
+        "expected": 28,
+        "actual": 19
+      },
+      {
+        "tradeId": "explicit.stat_210067635",
+        "slot": "2HWeapon",
+        "category": "weapon.crossbow",
+        "expected": 28,
+        "actual": 19
+      },
+      {
+        "tradeId": "explicit.stat_300723956",
+        "slot": "AnyJewel",
+        "category": "jewel",
+        "expected": 1,
+        "actual": 25
+      },
+      {
+        "tradeId": "explicit.stat_300723956",
+        "slot": "BaseJewel",
+        "category": "jewel",
+        "expected": 1,
+        "actual": 25
+      },
+      {
+        "tradeId": "explicit.stat_318092306",
+        "slot": "AnyJewel",
+        "category": "jewel",
+        "expected": 1,
+        "actual": 5
+      },
+      {
+        "tradeId": "explicit.stat_318092306",
+        "slot": "RadiusJewel",
+        "category": "jewel",
+        "expected": 1,
+        "actual": 5
+      },
+      {
+        "tradeId": "explicit.stat_378817135",
+        "slot": "Chest",
+        "category": "armour.chest",
+        "expected": 17,
+        "actual": 31
+      },
+      {
+        "tradeId": "explicit.stat_387439868",
+        "slot": "2HWeapon",
+        "category": "weapon.bow",
+        "expected": 139,
+        "actual": 100
+      },
+      {
+        "tradeId": "explicit.stat_691932474",
+        "slot": "2HWeapon",
+        "category": "weapon.twosword",
+        "expected": 650,
+        "actual": 550
+      },
+      {
+        "tradeId": "explicit.stat_691932474",
+        "slot": "2HWeapon",
+        "category": "weapon.twoaxe",
+        "expected": 650,
+        "actual": 550
+      },
+      {
+        "tradeId": "explicit.stat_691932474",
+        "slot": "2HWeapon",
+        "category": "weapon.twomace",
+        "expected": 650,
+        "actual": 550
+      },
+      {
+        "tradeId": "explicit.stat_691932474",
+        "slot": "2HWeapon",
+        "category": "weapon.warstaff",
+        "expected": 650,
+        "actual": 550
+      },
+      {
+        "tradeId": "explicit.stat_691932474",
+        "slot": "2HWeapon",
+        "category": "weapon.talisman",
+        "expected": 650,
+        "actual": 550
+      },
+      {
+        "tradeId": "explicit.stat_709508406",
+        "slot": "2HWeapon",
+        "category": "weapon.bow",
+        "expected": 196,
+        "actual": 127.5
+      },
+      {
+        "tradeId": "explicit.stat_924253255",
+        "slot": "AnyJewel",
+        "category": "jewel",
+        "expected": -5,
+        "actual": -10
+      },
+      {
+        "tradeId": "explicit.stat_924253255",
+        "slot": "BaseJewel",
+        "category": "jewel",
+        "expected": -5,
+        "actual": -10
+      },
+      {
+        "tradeId": "explicit.stat_983749596",
+        "slot": "Body Armour",
+        "category": "armour.chest",
+        "expected": 20,
+        "actual": 10
+      },
+      {
+        "tradeId": "explicit.stat_1037193709",
+        "slot": "2HWeapon",
+        "category": "weapon.bow",
+        "expected": 156.5,
+        "actual": 102
+      },
+      {
+        "tradeId": "explicit.stat_1062208444",
+        "slot": "Body Armour",
+        "category": "armour.chest",
+        "expected": 52,
+        "actual": 110
+      },
+      {
+        "tradeId": "explicit.stat_1202301673",
+        "slot": "2HWeapon",
+        "category": "weapon.bow",
+        "expected": 5,
+        "actual": 4
+      },
+      {
+        "tradeId": "explicit.stat_1692879867",
+        "slot": "Chest",
+        "category": "armour.chest",
+        "expected": -36,
+        "actual": -60
+      },
+      {
+        "tradeId": "explicit.stat_1940865751",
+        "slot": "2HWeapon",
+        "category": "weapon.bow",
+        "expected": 74.5,
+        "actual": 52.5
+      },
+      {
+        "tradeId": "explicit.stat_1967051901",
+        "slot": "2HWeapon",
+        "category": "weapon.crossbow",
+        "expected": 1,
+        "actual": 2
+      },
+      {
+        "tradeId": "explicit.stat_1967051901",
+        "slot": "Crossbow",
+        "category": "weapon.crossbow",
+        "expected": 1,
+        "actual": 2
+      },
+      {
+        "tradeId": "explicit.stat_1980802737",
+        "slot": "2HWeapon",
+        "category": "weapon.crossbow",
+        "expected": 1,
+        "actual": 2
+      },
+      {
+        "tradeId": "explicit.stat_1980802737",
+        "slot": "Crossbow",
+        "category": "weapon.crossbow",
+        "expected": 1,
+        "actual": 2
+      },
+      {
+        "tradeId": "explicit.stat_1999113824",
+        "slot": "Body Armour",
+        "category": "armour.chest",
+        "expected": 52,
+        "actual": 110
+      },
+      {
+        "tradeId": "explicit.stat_2451402625",
+        "slot": "Body Armour",
+        "category": "armour.chest",
+        "expected": 52,
+        "actual": 110
+      },
+      {
+        "tradeId": "explicit.stat_2505884597",
+        "slot": "1HWeapon",
+        "category": "weapon.dagger",
+        "expected": 30,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_2505884597",
+        "slot": "1HWeapon",
+        "category": "weapon.onesword",
+        "expected": 30,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_2505884597",
+        "slot": "1HWeapon",
+        "category": "weapon.oneaxe",
+        "expected": 30,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_2505884597",
+        "slot": "1HWeapon",
+        "category": "weapon.onemace",
+        "expected": 30,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_2505884597",
+        "slot": "1HWeapon",
+        "category": "weapon.spear",
+        "expected": 30,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_2505884597",
+        "slot": "1HWeapon",
+        "category": "weapon.flail",
+        "expected": 30,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_2505884597",
+        "slot": "2HWeapon",
+        "category": "weapon.twosword",
+        "expected": 60,
+        "actual": 33
+      },
+      {
+        "tradeId": "explicit.stat_2505884597",
+        "slot": "2HWeapon",
+        "category": "weapon.twoaxe",
+        "expected": 60,
+        "actual": 33
+      },
+      {
+        "tradeId": "explicit.stat_2505884597",
+        "slot": "2HWeapon",
+        "category": "weapon.twomace",
+        "expected": 60,
+        "actual": 33
+      },
+      {
+        "tradeId": "explicit.stat_2505884597",
+        "slot": "2HWeapon",
+        "category": "weapon.warstaff",
+        "expected": 60,
+        "actual": 33
+      },
+      {
+        "tradeId": "explicit.stat_2505884597",
+        "slot": "2HWeapon",
+        "category": "weapon.talisman",
+        "expected": 60,
+        "actual": 33
+      },
+      {
+        "tradeId": "explicit.stat_2505884597",
+        "slot": "2HWeapon",
+        "category": "weapon.bow",
+        "expected": 60,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_2505884597",
+        "slot": "2HWeapon",
+        "category": "weapon.crossbow",
+        "expected": 60,
+        "actual": 33
+      },
+      {
+        "tradeId": "explicit.stat_2557965901",
+        "slot": "Gloves",
+        "category": "armour.gloves",
+        "expected": 12,
+        "actual": 9.9
+      },
+      {
+        "tradeId": "explicit.stat_2580617872",
+        "slot": "AnyJewel",
+        "category": "jewel",
+        "expected": -2,
+        "actual": -5
+      },
+      {
+        "tradeId": "explicit.stat_2580617872",
+        "slot": "RadiusJewel",
+        "category": "jewel",
+        "expected": -2,
+        "actual": -5
+      },
+      {
+        "tradeId": "explicit.stat_3015669065",
+        "slot": "1HWeapon",
+        "category": "weapon.dagger",
+        "expected": 30,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_3015669065",
+        "slot": "1HWeapon",
+        "category": "weapon.onesword",
+        "expected": 30,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_3015669065",
+        "slot": "1HWeapon",
+        "category": "weapon.oneaxe",
+        "expected": 30,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_3015669065",
+        "slot": "1HWeapon",
+        "category": "weapon.onemace",
+        "expected": 30,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_3015669065",
+        "slot": "1HWeapon",
+        "category": "weapon.spear",
+        "expected": 30,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_3015669065",
+        "slot": "1HWeapon",
+        "category": "weapon.flail",
+        "expected": 30,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_3015669065",
+        "slot": "2HWeapon",
+        "category": "weapon.twosword",
+        "expected": 60,
+        "actual": 33
+      },
+      {
+        "tradeId": "explicit.stat_3015669065",
+        "slot": "2HWeapon",
+        "category": "weapon.twoaxe",
+        "expected": 60,
+        "actual": 33
+      },
+      {
+        "tradeId": "explicit.stat_3015669065",
+        "slot": "2HWeapon",
+        "category": "weapon.twomace",
+        "expected": 60,
+        "actual": 33
+      },
+      {
+        "tradeId": "explicit.stat_3015669065",
+        "slot": "2HWeapon",
+        "category": "weapon.warstaff",
+        "expected": 60,
+        "actual": 33
+      },
+      {
+        "tradeId": "explicit.stat_3015669065",
+        "slot": "2HWeapon",
+        "category": "weapon.talisman",
+        "expected": 60,
+        "actual": 33
+      },
+      {
+        "tradeId": "explicit.stat_3015669065",
+        "slot": "2HWeapon",
+        "category": "weapon.bow",
+        "expected": 60,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_3015669065",
+        "slot": "2HWeapon",
+        "category": "weapon.crossbow",
+        "expected": 60,
+        "actual": 33
+      },
+      {
+        "tradeId": "explicit.stat_3143918757",
+        "slot": "Helmet",
+        "category": "armour.helmet",
+        "expected": 20,
+        "actual": 85
+      },
+      {
+        "tradeId": "explicit.stat_3146310524",
+        "slot": "AnyJewel",
+        "category": "jewel",
+        "expected": 1,
+        "actual": 10
+      },
+      {
+        "tradeId": "explicit.stat_3146310524",
+        "slot": "BaseJewel",
+        "category": "jewel",
+        "expected": 1,
+        "actual": 10
+      },
+      {
+        "tradeId": "explicit.stat_3278136794",
+        "slot": "1HWeapon",
+        "category": "weapon.dagger",
+        "expected": 30,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_3278136794",
+        "slot": "1HWeapon",
+        "category": "weapon.onesword",
+        "expected": 30,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_3278136794",
+        "slot": "1HWeapon",
+        "category": "weapon.oneaxe",
+        "expected": 30,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_3278136794",
+        "slot": "1HWeapon",
+        "category": "weapon.onemace",
+        "expected": 30,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_3278136794",
+        "slot": "1HWeapon",
+        "category": "weapon.spear",
+        "expected": 30,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_3278136794",
+        "slot": "1HWeapon",
+        "category": "weapon.flail",
+        "expected": 30,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_3278136794",
+        "slot": "2HWeapon",
+        "category": "weapon.twosword",
+        "expected": 60,
+        "actual": 33
+      },
+      {
+        "tradeId": "explicit.stat_3278136794",
+        "slot": "2HWeapon",
+        "category": "weapon.twoaxe",
+        "expected": 60,
+        "actual": 33
+      },
+      {
+        "tradeId": "explicit.stat_3278136794",
+        "slot": "2HWeapon",
+        "category": "weapon.twomace",
+        "expected": 60,
+        "actual": 33
+      },
+      {
+        "tradeId": "explicit.stat_3278136794",
+        "slot": "2HWeapon",
+        "category": "weapon.warstaff",
+        "expected": 60,
+        "actual": 33
+      },
+      {
+        "tradeId": "explicit.stat_3278136794",
+        "slot": "2HWeapon",
+        "category": "weapon.talisman",
+        "expected": 60,
+        "actual": 33
+      },
+      {
+        "tradeId": "explicit.stat_3278136794",
+        "slot": "2HWeapon",
+        "category": "weapon.bow",
+        "expected": 60,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_3278136794",
+        "slot": "2HWeapon",
+        "category": "weapon.crossbow",
+        "expected": 60,
+        "actual": 33
+      },
+      {
+        "tradeId": "explicit.stat_3299347043",
+        "slot": "Body Armour",
+        "category": "armour.chest",
+        "expected": 189,
+        "actual": 214
+      },
+      {
+        "tradeId": "explicit.stat_3301100256",
+        "slot": "Chest",
+        "category": "armour.chest",
+        "expected": -36,
+        "actual": -60
+      },
+      {
+        "tradeId": "explicit.stat_3321629045",
+        "slot": "Body Armour",
+        "category": "armour.chest",
+        "expected": 52,
+        "actual": 110
+      },
+      {
+        "tradeId": "explicit.stat_3336890334",
+        "slot": "2HWeapon",
+        "category": "weapon.bow",
+        "expected": 188.5,
+        "actual": 123
+      },
+      {
+        "tradeId": "explicit.stat_3393628375",
+        "slot": "Chest",
+        "category": "armour.chest",
+        "expected": 17,
+        "actual": 31
+      },
+      {
+        "tradeId": "explicit.stat_3465022881",
+        "slot": "Chest",
+        "category": "armour.chest",
+        "expected": 17,
+        "actual": 31
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "1HMace",
+        "category": "weapon.onemace",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "1HWeapon",
+        "category": "weapon.claw",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "1HWeapon",
+        "category": "weapon.dagger",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "1HWeapon",
+        "category": "weapon.onesword",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "1HWeapon",
+        "category": "weapon.oneaxe",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "1HWeapon",
+        "category": "weapon.onemace",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "1HWeapon",
+        "category": "weapon.spear",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "1HWeapon",
+        "category": "weapon.flail",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "1HWeapon",
+        "category": "weapon.wand",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "1HWeapon",
+        "category": "weapon.sceptre",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "2HMace",
+        "category": "weapon.twomace",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "2HWeapon",
+        "category": "weapon.twosword",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "2HWeapon",
+        "category": "weapon.twoaxe",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "2HWeapon",
+        "category": "weapon.twomace",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "2HWeapon",
+        "category": "weapon.warstaff",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "2HWeapon",
+        "category": "weapon.talisman",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "2HWeapon",
+        "category": "weapon.bow",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "2HWeapon",
+        "category": "weapon.crossbow",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "2HWeapon",
+        "category": "weapon.staff",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "Boots",
+        "category": "armour.boots",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "Bow",
+        "category": "weapon.bow",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "Chest",
+        "category": "armour.chest",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "Crossbow",
+        "category": "weapon.crossbow",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "Flail",
+        "category": "weapon.flail",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "Focus",
+        "category": "armour.focus",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "Gloves",
+        "category": "armour.gloves",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "Helmet",
+        "category": "armour.helmet",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "Quarterstaff",
+        "category": "weapon.warstaff",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "Sceptre",
+        "category": "weapon.sceptre",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "Shield",
+        "category": "armour.shield",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "Shield",
+        "category": "armour.buckler",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "Spear",
+        "category": "weapon.spear",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "Staff",
+        "category": "weapon.staff",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "Talisman",
+        "category": "weapon.talisman",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3639275092",
+        "slot": "Wand",
+        "category": "weapon.wand",
+        "expected": -15,
+        "actual": -35
+      },
+      {
+        "tradeId": "explicit.stat_3855016469",
+        "slot": "Body Armour",
+        "category": "armour.chest",
+        "expected": 99,
+        "actual": 50
+      },
+      {
+        "tradeId": "explicit.stat_3981240776",
+        "slot": "Body Armour",
+        "category": "armour.chest",
+        "expected": 24,
+        "actual": 61
+      },
+      {
+        "tradeId": "explicit.stat_4015621042",
+        "slot": "Body Armour",
+        "category": "armour.chest",
+        "expected": 52,
+        "actual": 110
+      },
+      {
+        "tradeId": "explicit.stat_4019237939",
+        "slot": "1HWeapon",
+        "category": "weapon.dagger",
+        "expected": 25,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_4019237939",
+        "slot": "1HWeapon",
+        "category": "weapon.onesword",
+        "expected": 25,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_4019237939",
+        "slot": "1HWeapon",
+        "category": "weapon.oneaxe",
+        "expected": 25,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_4019237939",
+        "slot": "1HWeapon",
+        "category": "weapon.onemace",
+        "expected": 25,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_4019237939",
+        "slot": "1HWeapon",
+        "category": "weapon.spear",
+        "expected": 25,
+        "actual": 20
+      },
+      {
+        "tradeId": "explicit.stat_4019237939",
+        "slot": "1HWeapon",
+        "category": "weapon.flail",
+        "expected": 25,
+        "actual": 20
+      }
+    ]
+  },
+  "unparsedLines": [
+    {
+      "hash": "210067635",
+      "line": "15% reduced Attack Speed",
+      "template": "#% increased Attack Speed (Local)"
+    },
+    {
+      "hash": "3927679277",
+      "line": "additional Elemental Infusion of the same type",
+      "template": "#% chance when collecting an Elemental Infusion to gain an\nadditional Elemental Infusion of the same type"
+    },
+    {
+      "hash": "3885405204",
+      "line": "Bow Attacks fire an additional Arrow",
+      "template": "Bow Attacks fire # additional Arrows"
+    },
+    {
+      "hash": "2703838669",
+      "line": "Other Modifiers to Movement Speed except for Sprinting do not apply",
+      "template": "#% increased Movement Speed per 15 Spirit, up to a maximum of 40%\nOther Modifiers to Movement Speed except for Sprinting do not apply"
+    },
+    {
+      "hash": "967155385",
+      "line": "Deflected no Hits Recently",
+      "template": "Prevent #% of Damage from Deflected Hits if you've\nDeflected no Hits Recently"
+    },
+    {
+      "hash": "3885405204",
+      "line": "Bow Attacks fire an additional Arrow",
+      "template": "Bow Attacks fire # additional Arrows"
+    },
+    {
+      "hash": "3557924960",
+      "line": "Rune Socketed in Equipped Items",
+      "template": "Gain #% of Damage as Extra Damage of a random Element per\nRune Socketed in Equipped Items"
+    },
+    {
+      "hash": "2444976134",
+      "line": "Strength Requirements of Equipped Armour Items",
+      "template": "Gain Maximum Energy Shield equal to #% of total\nStrength Requirements of Equipped Armour Items"
+    },
+    {
+      "hash": "2901986750",
+      "line": "-20% to all Elemental Resistances",
+      "template": "#% to all Elemental Resistances"
+    },
+    {
+      "hash": "1539508682",
+      "line": "Companions in your Presence have -20% to all Elemental Resistances",
+      "template": "Companions in your Presence have #% to all Elemental Resistances"
+    },
+    {
+      "hash": "4282982513",
+      "line": "Increases and Reductions to Movement Speed also",
+      "template": "Increases and Reductions to Movement Speed also\n apply to Energy Shield Recharge Rate"
+    },
+    {
+      "hash": "4282982513",
+      "line": " apply to Energy Shield Recharge Rate",
+      "template": "Increases and Reductions to Movement Speed also\n apply to Energy Shield Recharge Rate"
+    },
+    {
+      "hash": "2241849004",
+      "line": "Energy Shield Recharge starts after spending a total of",
+      "template": "Energy Shield Recharge starts after spending a total of\n 2000 Mana, no more than once every 2 seconds"
+    },
+    {
+      "hash": "2241849004",
+      "line": " 2000 Mana, no more than once every 2 seconds",
+      "template": "Energy Shield Recharge starts after spending a total of\n 2000 Mana, no more than once every 2 seconds"
+    },
+    {
+      "hash": "3441651621",
+      "line": "-10 Physical Damage taken from Attack Hits",
+      "template": "# Physical Damage taken from Attack Hits"
+    },
+    {
+      "hash": "3686997387",
+      "line": "Double Stun Threshold while Shield is Raised",
+      "template": "Stun Threshold is Doubled while Blocking"
+    },
+    {
+      "hash": "258955603",
+      "line": "Alternating every 5 seconds:",
+      "template": "Alternating every 5 seconds:\nTake #% more Damage from Hits\nTake #% more Damage over time"
+    },
+    {
+      "hash": "258955603",
+      "line": "Take 20% less Damage from Hits",
+      "template": "Alternating every 5 seconds:\nTake #% more Damage from Hits\nTake #% more Damage over time"
+    },
+    {
+      "hash": "258955603",
+      "line": "Take 20% less Damage over time",
+      "template": "Alternating every 5 seconds:\nTake #% more Damage from Hits\nTake #% more Damage over time"
+    },
+    {
+      "hash": "3538915253",
+      "line": "On Hitting an enemy, gains maximum added Lightning damage equal to",
+      "template": "On Hitting an enemy, gains maximum added Lightning damage equal to\nthe enemy's Power for 20 seconds, up to a total of #"
+    },
+    {
+      "hash": "2091621414",
+      "line": "Causes Bleeding on Hit",
+      "template": "Inflicts Bleeding on Hit"
+    },
+    {
+      "hash": "2438634449",
+      "line": "Aggravate Bleeding on targets you Critically Hit with Attacks",
+      "template": "#% chance to Aggravate Bleeding on targets you Critically Hit with Attacks"
+    },
+    {
+      "hash": "1919509054",
+      "line": "Your Energy Shield Recharge starts when your Minions are Reformed",
+      "template": "Your Energy Shield Recharge starts when your Minions are Revived by the timer"
+    },
+    {
+      "hash": "1181501418",
+      "line": "-10 to Maximum Rage",
+      "template": "# to Maximum Rage"
+    },
+    {
+      "hash": "1181501418",
+      "line": "-10 to Maximum Rage",
+      "template": "# to Maximum Rage"
+    },
+    {
+      "hash": "610569665",
+      "line": "-1 to Spirit per 2 Levels",
+      "template": "# to Spirit per 2 Levels"
+    },
+    {
+      "hash": "1978899297",
+      "line": "-10% to all Maximum Elemental Resistances",
+      "template": "#% to all Maximum Elemental Resistances"
+    },
+    {
+      "hash": "1772929282",
+      "line": "Enemies you Curse have -5% to Chaos Resistance",
+      "template": "Enemies you Curse have #% to Chaos Resistance"
+    }
+  ]
+}
